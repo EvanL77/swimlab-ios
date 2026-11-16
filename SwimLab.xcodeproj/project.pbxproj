@@ -1,0 +1,640 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A11A1E010000000000000001 /* AnalysisEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A11A1E010000000000000003 /* AnalysisEngine */; };
+		F21D0D4F8A257E4D71A84F55 /* Pods_SwimLab.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		591022DE2FFDE91C00B6D218 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 591022C52FFDE91A00B6D218 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 591022CC2FFDE91A00B6D218;
+			remoteInfo = SwimLab;
+		};
+		591022E82FFDE91C00B6D218 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 591022C52FFDE91A00B6D218 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 591022CC2FFDE91A00B6D218;
+			remoteInfo = SwimLab;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0375508D601084C50D0E9B7E /* Pods-SwimLab.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLab.release.xcconfig"; path = "Target Support Files/Pods-SwimLab/Pods-SwimLab.release.xcconfig"; sourceTree = "<group>"; };
+		0383B2A7656D62CD751ED098 /* Pods-SwimLab.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLab.debug.xcconfig"; path = "Target Support Files/Pods-SwimLab/Pods-SwimLab.debug.xcconfig"; sourceTree = "<group>"; };
+		039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SwimLab.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		591022CD2FFDE91A00B6D218 /* SwimLab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwimLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		591022DD2FFDE91C00B6D218 /* SwimLabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwimLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		591022E72FFDE91C00B6D218 /* SwimLabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwimLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		591022CF2FFDE91A00B6D218 /* SwimLab */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = SwimLab;
+			sourceTree = "<group>";
+		};
+		591022E02FFDE91C00B6D218 /* SwimLabTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = SwimLabTests;
+			sourceTree = "<group>";
+		};
+		591022EA2FFDE91C00B6D218 /* SwimLabUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = SwimLabUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		591022CA2FFDE91A00B6D218 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11A1E010000000000000001 /* AnalysisEngine in Frameworks */,
+				F21D0D4F8A257E4D71A84F55 /* Pods_SwimLab.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022DA2FFDE91C00B6D218 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022E42FFDE91C00B6D218 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		591022C42FFDE91A00B6D218 = {
+			isa = PBXGroup;
+			children = (
+				591022CF2FFDE91A00B6D218 /* SwimLab */,
+				591022E02FFDE91C00B6D218 /* SwimLabTests */,
+				591022EA2FFDE91C00B6D218 /* SwimLabUITests */,
+				591022CE2FFDE91A00B6D218 /* Products */,
+				CA19D7B7C338F4FB83DC58D3 /* Pods */,
+				A1EBA9D2907CC0CBBDAF1F39 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		591022CE2FFDE91A00B6D218 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				591022CD2FFDE91A00B6D218 /* SwimLab.app */,
+				591022DD2FFDE91C00B6D218 /* SwimLabTests.xctest */,
+				591022E72FFDE91C00B6D218 /* SwimLabUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1EBA9D2907CC0CBBDAF1F39 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CA19D7B7C338F4FB83DC58D3 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				0383B2A7656D62CD751ED098 /* Pods-SwimLab.debug.xcconfig */,
+				0375508D601084C50D0E9B7E /* Pods-SwimLab.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		591022CC2FFDE91A00B6D218 /* SwimLab */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 591022F12FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLab" */;
+			buildPhases = (
+				643E52D9C02CBF60C57DB590 /* [CP] Check Pods Manifest.lock */,
+				591022C92FFDE91A00B6D218 /* Sources */,
+				591022CA2FFDE91A00B6D218 /* Frameworks */,
+				591022CB2FFDE91A00B6D218 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				591022CF2FFDE91A00B6D218 /* SwimLab */,
+			);
+			name = SwimLab;
+			packageProductDependencies = (
+				A11A1E010000000000000003 /* AnalysisEngine */,
+			);
+			productName = SwimLab;
+			productReference = 591022CD2FFDE91A00B6D218 /* SwimLab.app */;
+			productType = "com.apple.product-type.application";
+		};
+		591022DC2FFDE91C00B6D218 /* SwimLabTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 591022F42FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLabTests" */;
+			buildPhases = (
+				591022D92FFDE91C00B6D218 /* Sources */,
+				591022DA2FFDE91C00B6D218 /* Frameworks */,
+				591022DB2FFDE91C00B6D218 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				591022DF2FFDE91C00B6D218 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				591022E02FFDE91C00B6D218 /* SwimLabTests */,
+			);
+			name = SwimLabTests;
+			productName = SwimLabTests;
+			productReference = 591022DD2FFDE91C00B6D218 /* SwimLabTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		591022E62FFDE91C00B6D218 /* SwimLabUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 591022F72FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLabUITests" */;
+			buildPhases = (
+				591022E32FFDE91C00B6D218 /* Sources */,
+				591022E42FFDE91C00B6D218 /* Frameworks */,
+				591022E52FFDE91C00B6D218 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				591022E92FFDE91C00B6D218 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				591022EA2FFDE91C00B6D218 /* SwimLabUITests */,
+			);
+			name = SwimLabUITests;
+			productName = SwimLabUITests;
+			productReference = 591022E72FFDE91C00B6D218 /* SwimLabUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		591022C52FFDE91A00B6D218 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					591022CC2FFDE91A00B6D218 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					591022DC2FFDE91C00B6D218 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 591022CC2FFDE91A00B6D218;
+					};
+					591022E62FFDE91C00B6D218 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 591022CC2FFDE91A00B6D218;
+					};
+				};
+			};
+			buildConfigurationList = 591022C82FFDE91A00B6D218 /* Build configuration list for PBXProject "SwimLab" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 591022C42FFDE91A00B6D218;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 591022CE2FFDE91A00B6D218 /* Products */;
+			packageReferences = (
+				A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */,
+			);
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				591022CC2FFDE91A00B6D218 /* SwimLab */,
+				591022DC2FFDE91C00B6D218 /* SwimLabTests */,
+				591022E62FFDE91C00B6D218 /* SwimLabUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		591022CB2FFDE91A00B6D218 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022DB2FFDE91C00B6D218 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022E52FFDE91C00B6D218 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		643E52D9C02CBF60C57DB590 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-SwimLab-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		591022C92FFDE91A00B6D218 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022D92FFDE91C00B6D218 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		591022E32FFDE91C00B6D218 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		591022DF2FFDE91C00B6D218 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 591022CC2FFDE91A00B6D218 /* SwimLab */;
+			targetProxy = 591022DE2FFDE91C00B6D218 /* PBXContainerItemProxy */;
+		};
+		591022E92FFDE91C00B6D218 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 591022CC2FFDE91A00B6D218 /* SwimLab */;
+			targetProxy = 591022E82FFDE91C00B6D218 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		591022EF2FFDE91C00B6D218 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		591022F02FFDE91C00B6D218 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		591022F22FFDE91C00B6D218 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0383B2A7656D62CD751ED098 /* Pods-SwimLab.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"SwimLab/Preview Content\"";
+				DEVELOPMENT_TEAM = N88FU5DG5K;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select swim videos for on-device pose tracking.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAI;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		591022F32FFDE91C00B6D218 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0375508D601084C50D0E9B7E /* Pods-SwimLab.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"SwimLab/Preview Content\"";
+				DEVELOPMENT_TEAM = N88FU5DG5K;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select swim videos for on-device pose tracking.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAI;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		591022F52FFDE91C00B6D218 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwimLab.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwimLab";
+			};
+			name = Debug;
+		};
+		591022F62FFDE91C00B6D218 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwimLab.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwimLab";
+			};
+			name = Release;
+		};
+		591022F82FFDE91C00B6D218 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAIUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SwimLab;
+			};
+			name = Debug;
+		};
+		591022F92FFDE91C00B6D218 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LyonsLLC.SwimLabAIUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SwimLab;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		591022C82FFDE91A00B6D218 /* Build configuration list for PBXProject "SwimLab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				591022EF2FFDE91C00B6D218 /* Debug */,
+				591022F02FFDE91C00B6D218 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		591022F12FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				591022F22FFDE91C00B6D218 /* Debug */,
+				591022F32FFDE91C00B6D218 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		591022F42FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLabTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				591022F52FFDE91C00B6D218 /* Debug */,
+				591022F62FFDE91C00B6D218 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		591022F72FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLabUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				591022F82FFDE91C00B6D218 /* Debug */,
+				591022F92FFDE91C00B6D218 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AnalysisEngine;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A11A1E010000000000000003 /* AnalysisEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */;
+			productName = AnalysisEngine;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 591022C52FFDE91A00B6D218 /* Project object */;
+}

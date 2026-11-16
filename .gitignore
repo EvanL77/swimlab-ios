@@ -1,0 +1,52 @@
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+
+# --- Phase 0 data: large media, models, and generated output ---
+phase0/models/
+phase0/out/
+phase0/samples/
+
+# --- CocoaPods ---
+# Vendored MediaPipe binaries are ~1.2 GB and exceed GitHub's 100 MB file
+# limit. Podfile + Podfile.lock are tracked; run `pod install` to restore.
+Pods/
+
+# --- Xcode ---
+# Per-user IDE state (window layout, breakpoints, scheme prefs)
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+*.xcscmblueprint
+*.xccheckout
+
+# --- macOS ---
+.DS_Store
+
+# --- Defensive: never commit credentials, even by accident ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*-service-account*.json
+GoogleService-Info.plist
+secrets.*
+
+# --- Editor / tooling state ---
+.idea/
+.vscode/
+*.swp
+
+# --- Build & test caches ---
+.build/
+*.xcarchive
+*.dSYM/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

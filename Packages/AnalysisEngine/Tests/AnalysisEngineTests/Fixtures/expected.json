@@ -1,0 +1,42 @@
+{
+  "note": "Expected AnalysisEngine outputs per fixture, produced by phase0/validate_pose.py. iOS engine tests must reproduce stroke_count within +/-1, rate_spm within +/-3%, period_s within +/-0.1%, and cycle_regime exactly.",
+  "pipeline": "see docs/02-phase0-validation.md",
+  "expected": {
+    "ben_landmarks.json": {
+      "manual_count": 12,
+      "stroke_count": 12,
+      "cycle_regime": true,
+      "rate_spm": 60.271,
+      "period_s": 1.9914,
+      "tolerances": {
+        "stroke_count": 1,
+        "rate_pct": 3.0,
+        "period_pct": 0.1
+      }
+    },
+    "jcc_v2_landmarks.json": {
+      "manual_count": 10,
+      "stroke_count": 8,
+      "cycle_regime": false,
+      "rate_spm": 52.632,
+      "period_s": 1.3475,
+      "tolerances": {
+        "stroke_count": 1,
+        "rate_pct": 3.0,
+        "period_pct": 0.1
+      }
+    },
+    "yt_short_closeup_landmarks.json": {
+      "manual_count": 13,
+      "stroke_count": 13,
+      "cycle_regime": false,
+      "rate_spm": 57.061,
+      "period_s": 1.1017,
+      "tolerances": {
+        "stroke_count": 1,
+        "rate_pct": 3.0,
+        "period_pct": 0.1
+      }
+    }
+  }
+}
