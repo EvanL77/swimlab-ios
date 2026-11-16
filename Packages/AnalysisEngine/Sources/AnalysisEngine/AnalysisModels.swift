@@ -94,8 +94,28 @@ public struct StrokeAnalysisResult: Equatable, Sendable {
     public let mergedEvents: [MergedEvent]
     public let cycleRegime: Bool
     public let observedEventIntervalSeconds: Double?
+    /// Counted strokes with their times: what the live readout, the rate
+    /// series, the flags and the swimmer's corrections all start from.
+    public let strokes: StrokeSet
+    /// Tracking coverage over the active window, against the Phase 0 gate.
+    public let tracking: TrackingReport
+    /// Smoothed wrist signals and peak thresholds, for charts and flags.
+    public let trace: AnalysisTrace
 
     public var eventCount: Int { mergedEvents.count }
+
+    /// A period was found and its autocorrelation clears the threshold.
+    public var periodic: Bool {
+        periodSeconds != nil && periodicityStrength >= minimumPeriodicityStrength
+    }
+    let minimumPeriodicityStrength: Double
+
+    /// Whether the count carries a warning, as the web page and
+    /// `test/evaluate.mjs` decide it. `strokes` is the current, possibly
+    /// corrected, set.
+    public func isWarned(for strokes: StrokeSet? = nil) -> Bool {
+        !tracking.ok || !periodic || (strokes ?? self.strokes).events.count < 3
+    }
 
     init(
         metrics: AnalysisMetrics,
@@ -109,7 +129,11 @@ public struct StrokeAnalysisResult: Equatable, Sendable {
         rawPeakCount: Int,
         mergedEvents: [MergedEvent],
         cycleRegime: Bool,
-        observedEventIntervalSeconds: Double?
+        observedEventIntervalSeconds: Double?,
+        strokes: StrokeSet,
+        tracking: TrackingReport,
+        trace: AnalysisTrace,
+        minimumPeriodicityStrength: Double
     ) {
         self.metrics = metrics
         self.activeFrameRange = activeFrameRange
@@ -123,5 +147,126 @@ public struct StrokeAnalysisResult: Equatable, Sendable {
         self.mergedEvents = mergedEvents
         self.cycleRegime = cycleRegime
         self.observedEventIntervalSeconds = observedEventIntervalSeconds
+        self.strokes = strokes
+        self.tracking = tracking
+        self.trace = trace
+        self.minimumPeriodicityStrength = minimumPeriodicityStrength
+    }
+}
+
+/// One counted event with the stroke times it stands for. Times are
+/// fractional milliseconds: in cycle regime the second stroke of a cycle sits
+/// at the midpoint of two peaks, which can fall on a half millisecond.
+public struct StrokeEvent: Equatable, Sendable {
+    public let tMS: Double
+    public let contribution: Int
+    public let peaks: [ObservedPeak]
+    public let strokeTimesMS: [Double]
+
+    public init(tMS: Double, contribution: Int, peaks: [ObservedPeak], strokeTimesMS: [Double]) {
+        self.tMS = tMS
+        self.contribution = contribution
+        self.peaks = peaks
+        self.strokeTimesMS = strokeTimesMS
+    }
+}
+
+/// The strokes as they stand: straight from the analysis, or with the
+/// swimmer's corrections applied (`edited`).
+public struct StrokeSet: Equatable, Sendable {
+    public let edited: Bool
+    public let strokeCount: Int
+    public let strokeTimesMS: [Double]
+    public let events: [StrokeEvent]
+    public let strokeIntervalS: Double?
+    public let rateSpm: Double?
+    /// Carried over from the analysis; it only describes the count while
+    /// `edited` is false.
+    public let cycleRegime: Bool
+    public let activeStartMS: Double
+    public let activeEndMS: Double
+
+    public init(
+        edited: Bool,
+        strokeCount: Int,
+        strokeTimesMS: [Double],
+        events: [StrokeEvent],
+        strokeIntervalS: Double?,
+        rateSpm: Double?,
+        cycleRegime: Bool,
+        activeStartMS: Double,
+        activeEndMS: Double
+    ) {
+        self.edited = edited
+        self.strokeCount = strokeCount
+        self.strokeTimesMS = strokeTimesMS
+        self.events = events
+        self.strokeIntervalS = strokeIntervalS
+        self.rateSpm = rateSpm
+        self.cycleRegime = cycleRegime
+        self.activeStartMS = activeStartMS
+        self.activeEndMS = activeEndMS
+    }
+}
+
+/// The Phase 0 gate's tracking criteria (signed off 2026-07-07). Footage that
+/// misses them loses strokes inside the gaps; it decides trust, never the
+/// count itself.
+public enum TrackingGate {
+    public static let minPosePct = 60.0
+    public static let minBestWristPct = 80.0
+    public static let maxBestWristGapS = 1.0
+}
+
+public struct WristCoverage: Equatable, Sendable {
+    /// Share of pose frames in the active window where the wrist signal is valid.
+    public let pctOfPose: Double
+    public let longestGapS: Double
+}
+
+public struct TrackingReport: Equatable, Sendable {
+    public let posePct: Double
+    public let bestWrist: WristSide
+    public let bestWristPct: Double
+    public let bestWristGapS: Double
+    public let left: WristCoverage
+    public let right: WristCoverage
+    public let ok: Bool
+
+    public func coverage(_ wrist: WristSide) -> WristCoverage {
+        wrist == .left ? left : right
+    }
+}
+
+public struct WristTrace: Equatable, Sendable {
+    /// Interpolated and smoothed signal, one value per frame; NaN where the
+    /// wrist was not tracked.
+    public let smoothed: [Double]
+    public let periodFrames: Double?
+    public let periodicityStrength: Double
+    public let signalStandardDeviation: Double?
+    /// Minimum peak prominence used for this wrist.
+    public let prominence: Double?
+    public let distanceFrames: Int?
+    /// Peaks kept inside the active window, as frame indices.
+    public let peakIndices: [Int]
+
+    public static func == (lhs: WristTrace, rhs: WristTrace) -> Bool {
+        lhs.smoothed.map(\.bitPattern) == rhs.smoothed.map(\.bitPattern)
+            && lhs.periodFrames == rhs.periodFrames
+            && lhs.periodicityStrength == rhs.periodicityStrength
+            && lhs.signalStandardDeviation == rhs.signalStandardDeviation
+            && lhs.prominence == rhs.prominence
+            && lhs.distanceFrames == rhs.distanceFrames
+            && lhs.peakIndices == rhs.peakIndices
+    }
+}
+
+public struct AnalysisTrace: Equatable, Sendable {
+    public let left: WristTrace
+    public let right: WristTrace
+
+    public func wrist(_ side: WristSide) -> WristTrace {
+        side == .left ? left : right
     }
 }

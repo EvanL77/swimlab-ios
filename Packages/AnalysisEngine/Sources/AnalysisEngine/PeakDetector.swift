@@ -105,7 +105,7 @@ enum PeakDetector {
     /// Computes topographic prominence without SciPy's optional `wlen` limit.
     /// Equal-height samples do not stop the basin search; only a strictly
     /// higher sample does.
-    private static func prominence(of peak: Int, in values: [Double]) -> Double {
+    static func prominence(of peak: Int, in values: [Double]) -> Double {
         let peakHeight = values[peak]
 
         var leftMinimum = peakHeight

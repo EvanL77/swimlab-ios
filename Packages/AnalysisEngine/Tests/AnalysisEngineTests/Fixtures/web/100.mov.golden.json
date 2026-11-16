@@ -1,0 +1,973 @@
+{
+ "name": "100.mov",
+ "landmarks": "clips/100.mov.json",
+ "source": "swimlab-web test/export-goldens.mjs",
+ "constants": {
+  "analysis": {
+   "visibilityThreshold": 0.5,
+   "maxInterpolationGapS": 0.5,
+   "smoothWindowS": 0.3,
+   "savgolPolyorder": 2,
+   "prominenceStdFraction": 0.5,
+   "minPeriodS": 0.4,
+   "maxPeriodS": 5,
+   "periodicityMinAc": 0.25,
+   "cycleMaxStrokeS": 1.8,
+   "activeWindowS": 1.5
+  },
+  "trackingGate": {
+   "minPosePct": 60,
+   "minBestWristPct": 80,
+   "maxBestWristGapS": 1
+  },
+  "flags": {
+   "gapIntervalRatio": 1.6,
+   "shortIntervalRatio": 0.6,
+   "weakProminenceRatio": 1.25
+  }
+ },
+ "fps": 25,
+ "frameCount": 89,
+ "lastMS": 3520,
+ "analysis": {
+  "periodS": null,
+  "periodicityStrength": 0,
+  "periodic": false,
+  "warned": true,
+  "activeWindow": {
+   "start": 0,
+   "endExclusive": 33,
+   "startMS": 0,
+   "endMS": 1320
+  },
+  "poseFramesInActiveWindow": 5,
+  "rawPeakCount": 1,
+  "tracking": {
+   "posePct": 15.151515151515152,
+   "bestWrist": "r_wrist",
+   "bestWristPct": 40,
+   "bestWristGapS": 0.72,
+   "coverage": {
+    "l_wrist": {
+     "pctOfPose": 0,
+     "longestGapS": 1.32
+    },
+    "r_wrist": {
+     "pctOfPose": 40,
+     "longestGapS": 0.72
+    }
+   },
+   "ok": false
+  },
+  "trace": {
+   "periodWrist": null,
+   "periodFrames": null,
+   "wrists": {
+    "l_wrist": {
+     "smoothed": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "periodFrames": null,
+     "acStrength": 0,
+     "signalStd": null,
+     "prominence": null,
+     "distanceFrames": null,
+     "peaks": []
+    },
+    "r_wrist": {
+     "smoothed": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0.2218487830042761,
+      0.3163219767925063,
+      0.41079517058073645,
+      0.5052683643689667,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "periodFrames": null,
+     "acStrength": 0,
+     "signalStd": 0.10562424168099681,
+     "prominence": 0.052812120840498404,
+     "distanceFrames": 12,
+     "peaks": [
+      14
+     ]
+    }
+   }
+  }
+ },
+ "strokes": {
+  "edited": false,
+  "strokeCount": 1,
+  "rateSpm": null,
+  "strokeIntervalS": null,
+  "cycleRegime": false,
+  "activeStartMS": 0,
+  "activeEndMS": 1320,
+  "strokeTimesMS": [
+   560
+  ],
+  "events": [
+   {
+    "tMS": 560,
+    "contribution": 1,
+    "strokeTimesMS": [
+     560
+    ],
+    "peaks": [
+     {
+      "wrist": "r_wrist",
+      "frameIndex": 14,
+      "tMS": 560
+     }
+    ]
+   }
+  ]
+ },
+ "rate": {
+  "points": [],
+  "variationPct": null,
+  "minRateSpm": null,
+  "maxRateSpm": null,
+  "startRateSpm": null,
+  "endRateSpm": null,
+  "fadePct": null
+ },
+ "flags": [],
+ "live": [
+  {
+   "timeMS": -250,
+   "final": false,
+   "strokeCount": 0,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0
+  },
+  {
+   "timeMS": 0,
+   "final": false,
+   "strokeCount": 0,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0
+  },
+  {
+   "timeMS": 250,
+   "final": false,
+   "strokeCount": 0,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.25
+  },
+  {
+   "timeMS": 500,
+   "final": false,
+   "strokeCount": 0,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.5
+  },
+  {
+   "timeMS": 559,
+   "final": false,
+   "strokeCount": 0,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.559
+  },
+  {
+   "timeMS": 560,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.56
+  },
+  {
+   "timeMS": 561,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.561
+  },
+  {
+   "timeMS": 750,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.75
+  },
+  {
+   "timeMS": 1000,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1
+  },
+  {
+   "timeMS": 1250,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.25
+  },
+  {
+   "timeMS": 1319,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.319
+  },
+  {
+   "timeMS": 1320,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 1500,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 1750,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 2000,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 2250,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 2500,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 2750,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 3000,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 3250,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 3500,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 3750,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  },
+  {
+   "timeMS": 4000,
+   "final": true,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 1.32
+  }
+ ],
+ "edits": [
+  {
+   "addedMS": [
+    660
+   ],
+   "removedMS": [
+    560
+   ],
+   "strokes": {
+    "edited": true,
+    "strokeCount": 1,
+    "rateSpm": null,
+    "strokeIntervalS": null,
+    "cycleRegime": false,
+    "activeStartMS": 0,
+    "activeEndMS": 1320,
+    "strokeTimesMS": [
+     660
+    ],
+    "events": [
+     {
+      "tMS": 660,
+      "contribution": 1,
+      "strokeTimesMS": [
+       660
+      ],
+      "peaks": []
+     }
+    ]
+   },
+   "rate": {
+    "points": [],
+    "variationPct": null,
+    "minRateSpm": null,
+    "maxRateSpm": null,
+    "startRateSpm": null,
+    "endRateSpm": null,
+    "fadePct": null
+   },
+   "flags": [],
+   "live": [
+    {
+     "timeMS": -250,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0
+    },
+    {
+     "timeMS": 0,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0
+    },
+    {
+     "timeMS": 250,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.25
+    },
+    {
+     "timeMS": 500,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.5
+    },
+    {
+     "timeMS": 659,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.659
+    },
+    {
+     "timeMS": 660,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.66
+    },
+    {
+     "timeMS": 661,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.661
+    },
+    {
+     "timeMS": 750,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.75
+    },
+    {
+     "timeMS": 1000,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1
+    },
+    {
+     "timeMS": 1250,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.25
+    },
+    {
+     "timeMS": 1319,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.319
+    },
+    {
+     "timeMS": 1320,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 1500,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 1750,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 2000,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 2250,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 2500,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 2750,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 3000,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 3250,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 3500,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 3750,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    },
+    {
+     "timeMS": 4000,
+     "final": true,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.32
+    }
+   ]
+  },
+  {
+   "addedMS": [
+    660,
+    2320
+   ],
+   "removedMS": [
+    560
+   ],
+   "strokes": {
+    "edited": true,
+    "strokeCount": 2,
+    "rateSpm": null,
+    "strokeIntervalS": null,
+    "cycleRegime": false,
+    "activeStartMS": 0,
+    "activeEndMS": 2320,
+    "strokeTimesMS": [
+     660,
+     2320
+    ],
+    "events": [
+     {
+      "tMS": 660,
+      "contribution": 1,
+      "strokeTimesMS": [
+       660
+      ],
+      "peaks": []
+     },
+     {
+      "tMS": 2320,
+      "contribution": 1,
+      "strokeTimesMS": [
+       2320
+      ],
+      "peaks": []
+     }
+    ]
+   },
+   "rate": {
+    "points": [
+     {
+      "tMS": 2320,
+      "intervalS": 1.66,
+      "rateSpm": 36.144578313253014,
+      "smoothedRateSpm": 36.144578313253014,
+      "afterGap": true
+     }
+    ],
+    "variationPct": null,
+    "minRateSpm": 36.144578313253014,
+    "maxRateSpm": 36.144578313253014,
+    "startRateSpm": null,
+    "endRateSpm": null,
+    "fadePct": null
+   },
+   "flags": [],
+   "live": [
+    {
+     "timeMS": -250,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0
+    },
+    {
+     "timeMS": 0,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0
+    },
+    {
+     "timeMS": 250,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.25
+    },
+    {
+     "timeMS": 500,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.5
+    },
+    {
+     "timeMS": 659,
+     "final": false,
+     "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.659
+    },
+    {
+     "timeMS": 660,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.66
+    },
+    {
+     "timeMS": 661,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.661
+    },
+    {
+     "timeMS": 750,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.75
+    },
+    {
+     "timeMS": 1000,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1
+    },
+    {
+     "timeMS": 1250,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.25
+    },
+    {
+     "timeMS": 1500,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.5
+    },
+    {
+     "timeMS": 1750,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 1.75
+    },
+    {
+     "timeMS": 2000,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2
+    },
+    {
+     "timeMS": 2250,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.25
+    },
+    {
+     "timeMS": 2319,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.319
+    },
+    {
+     "timeMS": 2320,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 2321,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 2500,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 2750,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 3000,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 3250,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 3500,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 3750,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    },
+    {
+     "timeMS": 4000,
+     "final": true,
+     "strokeCount": 2,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 2.32
+    }
+   ]
+  }
+ ]
+}

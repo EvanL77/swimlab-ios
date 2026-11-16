@@ -182,11 +182,92 @@ public struct StrokeAnalysisEngine: Sendable {
         let poseFrames = frames[activeRange].reduce(0) {
             $0 + ($1.landmarks == nil ? 0 : 1)
         }
+        let activeEndMS = frames[min(activeRange.upperBound, frames.count - 1)].tMS
+
+        // Tracking coverage as the Phase 0 validator reports it: a wrist counts
+        // as tracked where its signal is valid, as a share of pose frames.
+        func coverage(_ raw: [Double]) -> WristCoverage {
+            var gap = 0
+            var run = 0
+            var valid = 0
+            for value in raw[activeRange] {
+                if value.isFinite {
+                    run = 0
+                    valid += 1
+                } else {
+                    run += 1
+                }
+                gap = max(gap, run)
+            }
+            return WristCoverage(
+                pctOfPose: 100.0 * Double(valid) / Double(max(1, poseFrames)),
+                longestGapS: Double(gap) / fps
+            )
+        }
+        let leftCoverage = coverage(leftRaw)
+        let rightCoverage = coverage(rightRaw)
+        let bestWrist: WristSide = leftCoverage.pctOfPose >= rightCoverage.pctOfPose ? .left : .right
+        let best = bestWrist == .left ? leftCoverage : rightCoverage
+        let posePct = 100.0 * Double(poseFrames) / Double(max(1, activeRange.count))
+        let tracking = TrackingReport(
+            posePct: posePct,
+            bestWrist: bestWrist,
+            bestWristPct: best.pctOfPose,
+            bestWristGapS: best.longestGapS,
+            left: leftCoverage,
+            right: rightCoverage,
+            ok: posePct >= TrackingGate.minPosePct
+                && best.pctOfPose >= TrackingGate.minBestWristPct
+                && best.longestGapS <= TrackingGate.maxBestWristGapS
+        )
+
+        // Per-stroke timestamps for a live counter. A group's own peak is one
+        // stroke; in cycle regime it stands for a whole arm cycle, and the
+        // second, untracked stroke is placed at the midpoint to the next
+        // detected peak (or, for the last group, one stroke interval past it,
+        // but no later than the end of the active swim).
+        let strokeEvents: [StrokeEvent] = mergedPeakGroups.enumerated().map { index, peaks in
+            let peakMS = Double(peaks[0].tMS)
+            var times = [peakMS]
+            if contribution == 2 {
+                if index + 1 < mergedPeakGroups.count {
+                    times.append((peakMS + Double(mergedPeakGroups[index + 1][0].tMS)) / 2.0)
+                } else {
+                    times.append(min(peakMS + (strokeInterval ?? 0) * 1_000.0, Double(activeEndMS)))
+                }
+            }
+            return StrokeEvent(tMS: peakMS, contribution: contribution, peaks: peaks, strokeTimesMS: times)
+        }
+        let strokes = StrokeSet(
+            edited: false,
+            strokeCount: metrics.strokeCount,
+            strokeTimesMS: strokeEvents.flatMap(\.strokeTimesMS).sorted(),
+            events: strokeEvents,
+            strokeIntervalS: strokeInterval,
+            rateSpm: strokeInterval.flatMap { $0 != 0 ? 60.0 / $0 : nil },
+            cycleRegime: cycleRegime,
+            activeStartMS: Double(frames[activeRange.lowerBound].tMS),
+            activeEndMS: Double(activeEndMS)
+        )
+
+        func publicTrace(_ wrist: WristSide) -> WristTrace {
+            let trace = wristTraces[wrist]!
+            return WristTrace(
+                smoothed: trace.smoothedSignal,
+                periodFrames: trace.periodFrames,
+                periodicityStrength: trace.periodicityStrength,
+                signalStandardDeviation: trace.signalStandardDeviation,
+                prominence: trace.prominence,
+                distanceFrames: trace.distanceFrames,
+                peakIndices: trace.peakIndices
+            )
+        }
+
         let result = StrokeAnalysisResult(
             metrics: metrics,
             activeFrameRange: activeRange,
             activeWindowStartMS: frames[activeRange.lowerBound].tMS,
-            activeWindowEndMS: frames[min(activeRange.upperBound, frames.count - 1)].tMS,
+            activeWindowEndMS: activeEndMS,
             poseFramesInActiveWindow: poseFrames,
             selectedPeriodWrist: selectedPeriod.wrist,
             periodSeconds: selectedPeriod.frames.map { $0 / fps },
@@ -194,7 +275,11 @@ public struct StrokeAnalysisEngine: Sendable {
             rawPeakCount: allPeaks.count,
             mergedEvents: mergedEvents,
             cycleRegime: cycleRegime,
-            observedEventIntervalSeconds: observedInterval
+            observedEventIntervalSeconds: observedInterval,
+            strokes: strokes,
+            tracking: tracking,
+            trace: AnalysisTrace(left: publicTrace(.left), right: publicTrace(.right)),
+            minimumPeriodicityStrength: configuration.minimumPeriodicityStrength
         )
         let trace = StrokeAnalysisTrace(
             combinedRawSignal: combinedRaw,
