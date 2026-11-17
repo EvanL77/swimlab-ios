@@ -13,10 +13,15 @@ import MediaPipeTasksVision
 /// `frame.rgba` is raw 8-bit RGBA in the app's Documents folder: the exact
 /// pixels a browser canvas held for a frame. The landmarks land in
 /// `Documents/AutoRun/<file>.landmarks.json`.
+///
+/// With `-SwimLabProbeCount n`, `SwimLabProbeImage` is a prefix instead and
+/// the stills `<prefix>.0.rgba` to `<prefix>.(n-1).rgba` are tracked in VIDEO
+/// mode at 40 ms apart, as one clip on the 25 fps grid.
 enum ExtractionProbe {
     static func runIfRequested() {
         let defaults = UserDefaults.standard
         guard let file = defaults.string(forKey: "SwimLabProbeImage") else { return }
+        let sequenceCount = defaults.integer(forKey: "SwimLabProbeCount")
         let width = defaults.integer(forKey: "SwimLabProbeWidth")
         let height = defaults.integer(forKey: "SwimLabProbeHeight")
         let manager = FileManager.default
@@ -24,8 +29,8 @@ enum ExtractionProbe {
         let output = documents.appendingPathComponent("AutoRun", isDirectory: true)
         try? manager.createDirectory(at: output, withIntermediateDirectories: true)
         var report: [String: Any] = ["file": file]
-        do {
-            let rgba = try Data(contentsOf: documents.appendingPathComponent(file))
+        func pixels(_ name: String) throws -> CVPixelBuffer {
+            let rgba = try Data(contentsOf: documents.appendingPathComponent(name))
             guard width > 0, height > 0, rgba.count == width * height * 4 else {
                 throw CocoaError(.fileReadCorruptFile)
             }
@@ -48,22 +53,33 @@ enum ExtractionProbe {
                 }
             }
             CVPixelBufferUnlockBaseAddress(buffer, [])
-
+            return buffer
+        }
+        func named(_ result: PoseLandmarkerResult) -> Any {
+            guard let pose = result.landmarks.first else { return NSNull() }
+            let names = ["nose": 0, "l_shoulder": 11, "r_shoulder": 12, "l_elbow": 13, "r_elbow": 14,
+                         "l_wrist": 15, "r_wrist": 16, "l_hip": 23, "r_hip": 24]
+            return names.mapValues { index in
+                ["x": Double(pose[index].x), "y": Double(pose[index].y),
+                 "visibility": pose[index].visibility?.doubleValue ?? 0]
+            }
+        }
+        do {
             let options = PoseLandmarkerOptions()
             options.baseOptions.modelAssetPath = Bundle.main.path(forResource: "pose_landmarker_full", ofType: "task")!
-            options.runningMode = .image
+            options.runningMode = sequenceCount > 0 ? .video : .image
             options.numPoses = 1
             let landmarker = try PoseLandmarker(options: options)
-            let result = try landmarker.detect(image: MPImage(pixelBuffer: buffer))
-            if let pose = result.landmarks.first {
-                let names = ["nose": 0, "l_shoulder": 11, "r_shoulder": 12, "l_elbow": 13, "r_elbow": 14,
-                             "l_wrist": 15, "r_wrist": 16, "l_hip": 23, "r_hip": 24]
-                report["landmarks"] = names.mapValues { index in
-                    ["x": Double(pose[index].x), "y": Double(pose[index].y),
-                     "visibility": pose[index].visibility?.doubleValue ?? 0]
+            if sequenceCount > 0 {
+                var sequence: [Any] = []
+                for index in 0..<sequenceCount {
+                    let image = try MPImage(pixelBuffer: pixels("\(file).\(index).rgba"))
+                    let stamp = Int((Double(index) / 25 * 1000 + 0.5).rounded(.down))
+                    sequence.append(named(try landmarker.detect(videoFrame: image, timestampInMilliseconds: stamp)))
                 }
+                report["sequence"] = sequence
             } else {
-                report["landmarks"] = NSNull()
+                report["landmarks"] = named(try landmarker.detect(image: MPImage(pixelBuffer: pixels(file))))
             }
         } catch {
             report["error"] = "\(error)"

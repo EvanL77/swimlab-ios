@@ -1,10 +1,10 @@
 PODS:
-  - MediaPipeTasksCommon (1.0.0)
-  - MediaPipeTasksVision (1.0.0):
-    - MediaPipeTasksCommon (= 1.0.0)
+  - MediaPipeTasksCommon (1.0.1)
+  - MediaPipeTasksVision (1.0.1):
+    - MediaPipeTasksCommon (= 1.0.1)
 
 DEPENDENCIES:
-  - MediaPipeTasksVision
+  - MediaPipeTasksVision (= 1.0.1)
 
 SPEC REPOS:
   trunk:
@@ -12,9 +12,9 @@ SPEC REPOS:
     - MediaPipeTasksVision
 
 SPEC CHECKSUMS:
-  MediaPipeTasksCommon: 520bf860a59a3425471fdd516d82263d2ced5700
-  MediaPipeTasksVision: 2a0e74fd13f7a5df9eae3716b21e459806c65ce9
+  MediaPipeTasksCommon: 5af85c4787f525f79bd6accc2af0c77e9d5e8767
+  MediaPipeTasksVision: 26ff1166d73557797e651db62f26de0127e83fe0
 
-PODFILE CHECKSUM: 93f7b9f0333fdc20a3aadfba11863de22960bdb4
+PODFILE CHECKSUM: e98d9b0b2187bfa89a736a60b7d96bd0e2b3fc45
 
 COCOAPODS: 1.17.0

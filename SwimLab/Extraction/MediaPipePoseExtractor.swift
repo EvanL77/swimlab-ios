@@ -174,6 +174,9 @@ struct MediaPipePoseExtractor {
             }
 
             let tMS = Int((t * 1000 + 0.5).rounded(.down))
+            #if DEBUG
+            if let picture { DebugDump.write(picture, step: step) }
+            #endif
             var landmarks: [LandmarkName: PoseLandmark]?
             if let picture {
                 let image = try MPImage(pixelBuffer: picture)
@@ -217,7 +220,9 @@ struct MediaPipePoseExtractor {
         let segments = try await track.load(.segments)
         guard let first = segments.first(where: { !$0.isEmpty }) else { return false }
         let editStart = first.timeMapping.source.start
-        guard let cursor = track.makeSampleCursor(presentationTimeStamp: editStart) else { return false }
+        guard let cursor = track.makeSampleCursor(presentationTimeStamp: editStart) else {
+                return false
+        }
         let cut = editStart - cursor.presentationTimeStamp
         // The cut is inside the frame under the edit's start, not on its edge.
         return cut.isNumeric && cut > .zero && cut < cursor.currentSampleDuration
@@ -238,3 +243,34 @@ struct MediaPipePoseExtractor {
         return landmarks
     }
 }
+
+#if DEBUG
+/// Diagnostic only: `-SwimLabDumpSteps 1,2,3` writes the exact RGBA pixels
+/// handed to MediaPipe at those grid steps to Documents/AutoRun.
+enum DebugDump {
+    static let steps: Set<Int> = Set(
+        (UserDefaults.standard.string(forKey: "SwimLabDumpSteps") ?? "")
+            .split(separator: ",").compactMap { Int($0) }
+    )
+
+    static func write(_ buffer: CVPixelBuffer, step: Int) {
+        guard steps.contains(step) else { return }
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        let width = CVPixelBufferGetWidth(buffer), height = CVPixelBufferGetHeight(buffer)
+        let stride = CVPixelBufferGetBytesPerRow(buffer)
+        let base = CVPixelBufferGetBaseAddress(buffer)!.assumingMemoryBound(to: UInt8.self)
+        var bytes = [UInt8](repeating: 255, count: width * height * 4)
+        for y in 0..<height {
+            for x in 0..<width {
+                let from = y * stride + x * 4, to = (y * width + x) * 4
+                bytes[to] = base[from + 2]; bytes[to + 1] = base[from + 1]; bytes[to + 2] = base[from]
+            }
+        }
+        let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("AutoRun", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? Data(bytes).write(to: folder.appendingPathComponent("step\(step).rgba"))
+    }
+}
+#endif

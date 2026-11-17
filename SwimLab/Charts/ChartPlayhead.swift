@@ -12,7 +12,8 @@ struct ChartPlayhead: View {
             if let anchor = proxy.plotFrame {
                 let plot = geometry[anchor]
                 TimelineView(.animation) { _ in
-                    if let x = proxy.position(forX: playback.timeS * 1000) {
+                    let now = playback.timeS
+                    if let x = proxy.position(forX: now * 1000) {
                         Rectangle()
                             .fill(Color.text)
                             .frame(width: 2, height: geometry.size.height)

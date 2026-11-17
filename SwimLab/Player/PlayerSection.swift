@@ -100,23 +100,17 @@ struct PlayerSection: View {
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)
                     .accessibilityHidden(true)
-                Menu {
-                    Picker("Overlay", selection: $session.overlayMode) {
-                        ForEach(OverlayMode.allCases) { mode in
-                            Text(mode.label).tag(mode)
-                        }
+                Picker("Overlay", selection: $session.overlayMode) {
+                    ForEach(OverlayMode.allCases) { mode in
+                        Text(mode.label).tag(mode)
                     }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(session.overlayMode.label)
-                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(Color.text)
-                    .padding(.horizontal, 8)
-                    .frame(minHeight: 36)
-                    .background(Color.control, in: RoundedRectangle(cornerRadius: 4))
                 }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .tint(Color.text)
+                .font(.footnote)
+                .frame(minHeight: 36)
+                .background(Color.control, in: RoundedRectangle(cornerRadius: 4))
                 .accessibilityLabel("Overlay")
                 .accessibilityValue(session.overlayMode.label)
             }

@@ -28,8 +28,9 @@ struct PoseOverlay: View {
 
     var body: some View {
         TimelineView(.animation) { _ in
+            let landmarks = mode == .off ? nil : extraction.frame(at: playback.timeS)?.landmarks
             Canvas { context, size in
-                guard mode != .off, let landmarks = extraction.frame(at: playback.timeS)?.landmarks else { return }
+                guard let landmarks else { return }
                 let arms = mode == .arms
                 func point(_ landmark: PoseLandmark) -> CGPoint {
                     CGPoint(x: landmark.x * size.width, y: landmark.y * size.height)

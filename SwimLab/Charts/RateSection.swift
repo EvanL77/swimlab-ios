@@ -132,12 +132,6 @@ struct RateSection: View {
                 RuleMark(y: .value("Rate", value))
                     .lineStyle(StrokeStyle(lineWidth: 1))
                     .foregroundStyle(Color.white.opacity(0.08))
-                    .annotation(position: value == scale.high ? .bottom : .top, alignment: .leading, spacing: 2) {
-                        Text(Format.fixed(value, 0))
-                            .font(.system(.caption, design: .monospaced))
-                            .foregroundStyle(Color.muted)
-                            .padding(.leading, 4)
-                    }
             }
 
             if let average = strokes.rateSpm, average != 0 {
@@ -174,7 +168,10 @@ struct RateSection: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 12)
         .chartOverlay { proxy in
-            ChartPlayhead(proxy: proxy, playback: session.playback)
+            ZStack {
+                GridLabels(proxy: proxy, values: gridValues)
+                ChartPlayhead(proxy: proxy, playback: session.playback)
+            }
         }
     }
 }
@@ -186,5 +183,30 @@ private struct Line: Shape {
         path.move(to: CGPoint(x: rect.minX, y: rect.midY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         return path
+    }
+}
+
+/// Gridline values at the left edge, above each line, or below it where the
+/// line is too close to the top to fit one above.
+private struct GridLabels: View {
+    let proxy: ChartProxy
+    let values: [Double]
+
+    var body: some View {
+        GeometryReader { geometry in
+            if let anchor = proxy.plotFrame {
+                let plot = geometry[anchor]
+                ForEach(values, id: \.self) { value in
+                    if let y = proxy.position(forY: value) {
+                        let lineY = plot.minY + y
+                        Text(Format.fixed(value, 0))
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(Color.muted)
+                            .position(x: plot.minX + 16, y: lineY < 16 ? lineY + 8 : lineY - 8)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

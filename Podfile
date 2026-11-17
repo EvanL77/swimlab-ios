@@ -10,5 +10,7 @@ platform :ios, '17.0'
 target 'SwimLab' do
   use_frameworks!
 
-  pod 'MediaPipeTasksVision'
+  # Pinned to the version of @mediapipe/tasks-vision the web app loads, so
+  # both apps run the same tracker (see PLAN.md section 5).
+  pod 'MediaPipeTasksVision', '1.0.1'
 end

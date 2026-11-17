@@ -24,8 +24,10 @@ struct TimelineBar: View {
 
             GeometryReader { geometry in
                 TimelineView(.animation) { _ in
+                    // Read the time out here so each redraw captures a new value.
+                    let now = playback.timeS
                     Canvas { context, size in
-                        draw(in: &context, size: size, currentS: playback.timeS)
+                        draw(in: &context, size: size, currentS: now)
                     }
                 }
                 .contentShape(Rectangle())
