@@ -39,6 +39,9 @@ struct ContentView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        // Content stops at the status bar instead of scrolling under the
+        // clock; the page background still fills the screen.
+        .clipped()
         .background(Color.bg.ignoresSafeArea())
         .photosPicker(isPresented: $isShowingPhotos, selection: $photoItem, matching: .videos, preferredItemEncoding: .current)
         .fileImporter(isPresented: $isShowingFiles, allowedContentTypes: [.movie, .video], allowsMultipleSelection: false) { result in

@@ -100,17 +100,26 @@ struct PlayerSection: View {
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)
                     .accessibilityHidden(true)
-                Picker("Overlay", selection: $session.overlayMode) {
-                    ForEach(OverlayMode.allCases) { mode in
-                        Text(mode.label).tag(mode)
+                // A menu with its own label, so the value matches the
+                // footnote size of "Overlay" the way the web select does.
+                Menu {
+                    Picker("Overlay", selection: $session.overlayMode) {
+                        ForEach(OverlayMode.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
                     }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(session.overlayMode.label)
+                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(Color.text)
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 36)
+                    .background(Color.control, in: RoundedRectangle(cornerRadius: 4))
+                    .contentShape(Rectangle())
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .tint(Color.text)
-                .font(.footnote)
-                .frame(minHeight: 36)
-                .background(Color.control, in: RoundedRectangle(cornerRadius: 4))
                 .accessibilityLabel("Overlay")
                 .accessibilityValue(session.overlayMode.label)
             }

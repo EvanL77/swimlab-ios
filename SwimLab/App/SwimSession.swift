@@ -69,6 +69,7 @@ final class SwimSession {
     let playback = PlaybackController()
 
     @ObservationIgnored private var trackingTask: Task<Void, Never>?
+    @ObservationIgnored private var workTask: Task<Analysis, Error>?
     @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     var fileName: String { video?.displayName ?? "" }
@@ -155,10 +156,9 @@ final class SwimSession {
                 self.progress = (done, total)
             }
         }
-        trackingTask = Task { [weak self] in
-            let outcome: Result<Analysis, Error>
-            do {
-                let found = try await Task.detached(priority: .userInitiated) {
+        // The work runs detached, off the main actor. A detached task does not
+        // inherit cancellation, so Cancel cancels it directly as well.
+        let work = Task.detached(priority: .userInitiated) {
                     let extraction = try await MediaPipePoseExtractor().extract(from: video.url, progress: report)
                     let named = PoseExtractionResult(
                         videoName: video.displayName,
@@ -170,8 +170,12 @@ final class SwimSession {
                     )
                     let base = try StrokeAnalysisEngine().analyze(frames: named.frames, fps: named.fps)
                     return Analysis(extraction: named, base: base)
-                }.value
-                outcome = .success(found)
+        }
+        workTask = work
+        trackingTask = Task { [weak self] in
+            let outcome: Result<Analysis, Error>
+            do {
+                outcome = .success(try await work.value)
             } catch {
                 outcome = .failure(error)
             }
@@ -180,6 +184,7 @@ final class SwimSession {
     }
 
     func cancelTracking() {
+        workTask?.cancel()
         trackingTask?.cancel()
     }
 
