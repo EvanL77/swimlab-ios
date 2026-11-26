@@ -1,6 +1,7 @@
 import Foundation
 
-/// Frozen Phase 0 constants that define the prototype analysis contract.
+/// The analysis constants, matching `ANALYSIS_CONFIG` in swimlab-web. The
+/// first ten are the frozen Phase 0 contract.
 public struct AnalysisConfiguration: Equatable, Sendable {
     public var visibilityThreshold: Float
     public var maxInterpolationGapSeconds: Double
@@ -12,6 +13,14 @@ public struct AnalysisConfiguration: Equatable, Sendable {
     public var minimumPeriodicityStrength: Double
     public var cycleMaximumStrokeSeconds: Double
     public var activeWindowSeconds: Double
+    /// One-sided tracking: the near arm tracked in at least this share of
+    /// pose frames and the far arm in no more than the next one. Events from
+    /// such a clip are whole arm cycles when at least
+    /// `oneSidedMinimumCycleSeconds` apart, even under
+    /// `cycleMaximumStrokeSeconds`.
+    public var oneSidedMinimumBestWristPercent: Double
+    public var oneSidedMaximumOtherWristPercent: Double
+    public var oneSidedMinimumCycleSeconds: Double
 
     public init(
         visibilityThreshold: Float = 0.5,
@@ -23,7 +32,10 @@ public struct AnalysisConfiguration: Equatable, Sendable {
         maximumPeriodSeconds: Double = 5.0,
         minimumPeriodicityStrength: Double = 0.25,
         cycleMaximumStrokeSeconds: Double = 1.8,
-        activeWindowSeconds: Double = 1.5
+        activeWindowSeconds: Double = 1.5,
+        oneSidedMinimumBestWristPercent: Double = 90,
+        oneSidedMaximumOtherWristPercent: Double = 50,
+        oneSidedMinimumCycleSeconds: Double = 1.4
     ) {
         self.visibilityThreshold = visibilityThreshold
         self.maxInterpolationGapSeconds = maxInterpolationGapSeconds
@@ -35,6 +47,9 @@ public struct AnalysisConfiguration: Equatable, Sendable {
         self.minimumPeriodicityStrength = minimumPeriodicityStrength
         self.cycleMaximumStrokeSeconds = cycleMaximumStrokeSeconds
         self.activeWindowSeconds = activeWindowSeconds
+        self.oneSidedMinimumBestWristPercent = oneSidedMinimumBestWristPercent
+        self.oneSidedMaximumOtherWristPercent = oneSidedMaximumOtherWristPercent
+        self.oneSidedMinimumCycleSeconds = oneSidedMinimumCycleSeconds
     }
 
     public static let phase0 = AnalysisConfiguration()

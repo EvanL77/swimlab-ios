@@ -13,7 +13,10 @@
    "maxPeriodS": 5,
    "periodicityMinAc": 0.25,
    "cycleMaxStrokeS": 1.8,
-   "activeWindowS": 1.5
+   "activeWindowS": 1.5,
+   "oneSidedMinBestPct": 90,
+   "oneSidedMaxOtherPct": 50,
+   "oneSidedMinCycleS": 1.4
   },
   "trackingGate": {
    "minPosePct": 60,

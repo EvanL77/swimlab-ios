@@ -11,7 +11,8 @@ import XCTest
 final class WebGoldenTests: XCTestCase {
     static let tolerance = 1e-6
 
-    /// The three Phase 0 fixtures and the ten hand-labelled web clips.
+    /// The three Phase 0 fixtures, the ten hand-labelled web clips, and two
+    /// clips as the iOS app extracted them.
     static let cases: [(golden: String, landmarks: String)] = [
         ("ben_landmarks", "ben_landmarks.json"),
         ("jcc_v2_landmarks", "jcc_v2_landmarks.json"),
@@ -26,6 +27,10 @@ final class WebGoldenTests: XCTestCase {
         ("1500.mov", "web/clips/1500.mov.json"),
         ("100.mov", "web/clips/100.mov.json"),
         ("50.mov", "web/clips/50.mov.json"),
+        // Landmarks the iOS app extracted, where one-sided tracking decides
+        // the doubling: the cases the web clips do not reach.
+        ("extra_ios_ben.MOV", "web/ios/ios_ben.MOV.json"),
+        ("extra_ios_jcc_v2.mov", "web/ios/ios_jcc_v2.mov.json"),
     ]
 
     func testEveryGoldenFileIsCovered() throws {
@@ -34,7 +39,7 @@ final class WebGoldenTests: XCTestCase {
             .filter { $0.hasSuffix(".golden.json") }
             .map { String($0.dropLast(".golden.json".count)) }
         XCTAssertEqual(Set(onDisk), Set(Self.cases.map(\.golden)))
-        XCTAssertEqual(onDisk.count, 13)
+        XCTAssertEqual(onDisk.count, 15)
     }
 
     func testConstantsMatchTheWebApp() throws {
@@ -60,6 +65,9 @@ final class WebGoldenTests: XCTestCase {
         XCTAssertEqual(analysis["periodicityMinAc"] as? Double, config.minimumPeriodicityStrength)
         XCTAssertEqual(analysis["cycleMaxStrokeS"] as? Double, config.cycleMaximumStrokeSeconds)
         XCTAssertEqual(analysis["activeWindowS"] as? Double, config.activeWindowSeconds)
+        XCTAssertEqual(analysis["oneSidedMinBestPct"] as? Double, config.oneSidedMinimumBestWristPercent)
+        XCTAssertEqual(analysis["oneSidedMaxOtherPct"] as? Double, config.oneSidedMaximumOtherWristPercent)
+        XCTAssertEqual(analysis["oneSidedMinCycleS"] as? Double, config.oneSidedMinimumCycleSeconds)
     }
 
     func testAnalysisMatchesTheWebApp() throws {
@@ -153,7 +161,7 @@ final class WebGoldenTests: XCTestCase {
                 editsChecked += 1
             }
         }
-        XCTAssertEqual(editsChecked, 26)
+        XCTAssertEqual(editsChecked, 30)
         // The scripted edits must exercise every kind of flag, or this proves little.
         XCTAssertEqual(kinds, [.gap, .short, .weak])
     }

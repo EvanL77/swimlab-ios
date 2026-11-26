@@ -150,39 +150,9 @@ public struct StrokeAnalysisEngine: Sendable {
             allPeaks,
             toleranceSeconds: deduplicationToleranceSeconds
         )
-        let eventIntervals = zip(mergedPeakGroups, mergedPeakGroups.dropFirst()).map {
-            (Double($1[0].tMS) - Double($0[0].tMS)) / 1_000.0
-        }
-
-        var acceptedIntervals: [Double] = []
-        var observedInterval: Double?
-        var cycleRegime = false
-        if mergedPeakGroups.count >= 3 {
-            let middle = median(eventIntervals)
-            acceptedIntervals = eventIntervals.filter { $0 < 2.0 * middle }
-            if !acceptedIntervals.isEmpty {
-                let interval = median(acceptedIntervals)
-                observedInterval = interval
-                cycleRegime = interval > configuration.cycleMaximumStrokeSeconds
-                    && selectedPeriod.strength >= configuration.minimumPeriodicityStrength
-            }
-        }
-
-        let contribution = cycleRegime ? 2 : 1
-        let mergedEvents = mergedPeakGroups.map {
-            MergedEvent(observedPeaks: $0, strokeContribution: contribution)
-        }
-        let strokeInterval = observedInterval.map {
-            cycleRegime ? $0 / 2.0 : $0
-        }
-        let metrics = AnalysisMetrics(
-            strokeCount: mergedEvents.reduce(0) { $0 + $1.strokeContribution },
-            strokeIntervalSeconds: strokeInterval
-        )
         let poseFrames = frames[activeRange].reduce(0) {
             $0 + ($1.landmarks == nil ? 0 : 1)
         }
-        let activeEndMS = frames[min(activeRange.upperBound, frames.count - 1)].tMS
 
         // Tracking coverage as the Phase 0 validator reports it: a wrist counts
         // as tracked where its signal is valid, as a share of pose frames.
@@ -206,6 +176,43 @@ public struct StrokeAnalysisEngine: Sendable {
         }
         let leftCoverage = coverage(leftRaw)
         let rightCoverage = coverage(rightRaw)
+        let eventIntervals = zip(mergedPeakGroups, mergedPeakGroups.dropFirst()).map {
+            (Double($1[0].tMS) - Double($0[0].tMS)) / 1_000.0
+        }
+
+        var acceptedIntervals: [Double] = []
+        var observedInterval: Double?
+        var cycleRegime = false
+        if mergedPeakGroups.count >= 3 {
+            let middle = median(eventIntervals)
+            acceptedIntervals = eventIntervals.filter { $0 < 2.0 * middle }
+            if !acceptedIntervals.isEmpty {
+                let interval = median(acceptedIntervals)
+                observedInterval = interval
+                // Only infer whole arm cycles from a trustworthy rhythm. A clip
+                // with one arm tracked well and the other poorly is one-armed
+                // by construction, so it need not clear the full 1.8 s.
+                let percents = [leftCoverage.pctOfPose, rightCoverage.pctOfPose]
+                let oneSided = percents.max()! >= configuration.oneSidedMinimumBestWristPercent
+                    && percents.min()! <= configuration.oneSidedMaximumOtherWristPercent
+                cycleRegime = selectedPeriod.strength >= configuration.minimumPeriodicityStrength
+                    && (interval > configuration.cycleMaximumStrokeSeconds
+                        || (oneSided && interval > configuration.oneSidedMinimumCycleSeconds))
+            }
+        }
+
+        let contribution = cycleRegime ? 2 : 1
+        let mergedEvents = mergedPeakGroups.map {
+            MergedEvent(observedPeaks: $0, strokeContribution: contribution)
+        }
+        let strokeInterval = observedInterval.map {
+            cycleRegime ? $0 / 2.0 : $0
+        }
+        let metrics = AnalysisMetrics(
+            strokeCount: mergedEvents.reduce(0) { $0 + $1.strokeContribution },
+            strokeIntervalSeconds: strokeInterval
+        )
+        let activeEndMS = frames[min(activeRange.upperBound, frames.count - 1)].tMS
         let bestWrist: WristSide = leftCoverage.pctOfPose >= rightCoverage.pctOfPose ? .left : .right
         let best = bestWrist == .left ? leftCoverage : rightCoverage
         let posePct = 100.0 * Double(poseFrames) / Double(max(1, activeRange.count))

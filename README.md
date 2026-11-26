@@ -49,18 +49,35 @@ swift run --package-path Tools/Evaluate evaluate ../swimlab-web/test/clips/label
 
 ## Keeping the two apps in agreement
 
-`swimlab-web/test/export-goldens.mjs` (branch `add-export-goldens`) writes one
-golden file per fixture and clip. Copy its output to
-`Packages/AnalysisEngine/Tests/AnalysisEngineTests/Fixtures/web/` after any
-change to the web analysis:
+`swimlab-web/test/export-goldens.mjs` (branch `one-sided-doubling`) writes one
+golden file per fixture and clip, plus one per extra landmark file passed to
+it. Regenerate after any change to the web analysis:
 
 ```bash
-node ../swimlab-web/test/export-goldens.mjs Packages/AnalysisEngine/Tests/AnalysisEngineTests/Fixtures/web
+F=Packages/AnalysisEngine/Tests/AnalysisEngineTests/Fixtures/web
+node ../swimlab-web/test/export-goldens.mjs $F $F/ios/ios_ben.MOV.json $F/ios/ios_jcc_v2.mov.json
 ```
+
+The two extra files are landmarks this app extracted. They are where the
+one-sided doubling rule changes the count, which none of the web clips reach.
 
 Given the same landmarks, the Swift engine matches the web exactly: counts,
 regime, stroke times, flags and ids, warnings and the tracking verdict, and
-every number within 1e-6 (`WebGoldenTests`, 13 cases plus 26 scripted edits).
+every number within 1e-6 (`WebGoldenTests`, 15 cases plus 30 scripted edits).
+
+### Doubling rule
+
+When only one arm is tracked cleanly, each detected event is a whole arm
+cycle and counts as two strokes. The counter doubles when the rhythm is
+periodic and either:
+
+- events are more than 1.8 s apart, or
+- one wrist is tracked in at least 90% of pose frames, the other in at most
+  50%, and events are more than 1.4 s apart.
+
+The second condition was added (swimlab-web `one-sided-doubling`) because the
+first alone flipped `ben.MOV` between 12 and 6 on a 0.12 s difference in
+event spacing between the two apps. It changes no web count.
 
 ## Same video in: what matches and what does not
 
@@ -73,8 +90,10 @@ The extractor reproduces what the web app feeds its tracker:
 - for 8-bit standard-range video, the browser's own Y'CbCr to RGB conversion
   (`BrowserFrameConverter`), pixel-exact against canvas pixels on H.264
 
-Counts still differ on most clips, and no analysis constant was changed to
-hide that. The measured cause is MediaPipe's VIDEO-mode tracking, which
+With the doubling rule above, iOS gives the web's count on 4 of the 10
+clips (`ben.MOV`, `ben2.MOV`, `100.mov`, `50.mov`) and the web's warning on 8.
+Counts still differ on the rest, and no constant was tuned on iOS to hide
+that. The measured cause is MediaPipe's VIDEO-mode tracking, which
 carries state from frame to frame and amplifies tiny numeric differences:
 
 - On one still, iOS and the web give the same landmarks to 0.0001.
