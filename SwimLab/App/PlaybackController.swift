@@ -19,6 +19,8 @@ final class PlaybackController {
     /// target is what the screen should show.
     @ObservationIgnored private var seekTargetS: Double?
     @ObservationIgnored private var isSeeking = false
+    /// The latest load; an older one that finishes late is dropped.
+    @ObservationIgnored private var loadToken = UUID()
 
     init() {
         // The web video is muted, and a swim clip's sound adds nothing.
@@ -49,19 +51,57 @@ final class PlaybackController {
         seekTargetS = nil
         self.durationS = durationS
         let item = AVPlayerItem(url: url)
-        player.replaceCurrentItem(with: item)
-        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
-        endObserver = NotificationCenter.default.addObserver(
-            forName: AVPlayerItem.didPlayToEndTimeNotification,
-            object: item,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.isPlaying = false }
+        let token = UUID()
+        loadToken = token
+        Task { @MainActor in
+            // The conversion has to be on the item before the player takes it.
+            item.videoComposition = await Self.standardRangeComposition(for: item.asset)
+            guard token == self.loadToken else { return }
+            self.player.replaceCurrentItem(with: item)
+            if let endObserver = self.endObserver { NotificationCenter.default.removeObserver(endObserver) }
+            self.endObserver = NotificationCenter.default.addObserver(
+                forName: AVPlayerItem.didPlayToEndTimeNotification,
+                object: item,
+                queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.isPlaying = false }
+            }
+            self.seek(to: 0)
         }
-        seek(to: 0)
+    }
+
+    /// iPhone clips are usually HDR (HLG). Drawn as they are, they look
+    /// blown out on a screen that is not showing HDR, the Simulator included.
+    /// The web app's browser converts them to standard range before showing
+    /// them, and the tracker here is fed a standard-range picture too
+    /// (`BrowserFrameConverter`), so the preview does the same. Standard-range
+    /// clips are left alone.
+    private static func standardRangeComposition(for asset: AVAsset) async -> AVVideoComposition? {
+        guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+              let description = try? await track.load(.formatDescriptions).first else { return nil }
+        let extensions = CMFormatDescriptionGetExtensions(description) as? [String: Any] ?? [:]
+        let transfer = extensions[kCVImageBufferTransferFunctionKey as String] as? String
+        let isHDR = transfer == (kCVImageBufferTransferFunction_ITU_R_2100_HLG as String)
+            || transfer == (kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ as String)
+        // Core Image's colour management tone-maps the HDR frames into the
+        // standard-range output space set below. The plain property-based
+        // composition does not render in the Simulator.
+        guard isHDR,
+              let composition = try? await AVMutableVideoComposition.videoComposition(
+                  with: asset,
+                  applyingCIFiltersWithHandler: { request in
+                      request.finish(with: request.sourceImage, context: nil)
+                  }
+              )
+        else { return nil }
+        composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+        composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+        composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+        return composition
     }
 
     func unload() {
+        loadToken = UUID()
         pause()
         player.replaceCurrentItem(with: nil)
         durationS = 0
