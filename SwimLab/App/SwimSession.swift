@@ -194,16 +194,25 @@ final class SwimSession {
         guard video == tracked else { return }
         switch outcome {
         case .success(let found):
-            analysis = found
-            editMode = false
-            resetEdits()
-            applyEdits()
-            exportURL = try? LandmarkJSONExporter.write(result: found.extraction)
-            playback.load(url: tracked.url, durationS: found.extraction.durationS)
+            show(found, videoURL: tracked.url)
         case .failure(let error) where error is CancellationError:
             break
         case .failure(let error):
             errorMessage = "Tracking failed: \(error.localizedDescription) Try running it again."
+        }
+    }
+
+    /// Shows a finished analysis with no corrections: after tracking, and (with
+    /// no video, in tests) straight from saved landmarks. A clip reopened from
+    /// the library will come in this way too.
+    func show(_ found: Analysis, videoURL: URL?) {
+        analysis = found
+        editMode = false
+        resetEdits()
+        applyEdits()
+        exportURL = try? LandmarkJSONExporter.write(result: found.extraction)
+        if let videoURL {
+            playback.load(url: videoURL, durationS: found.extraction.durationS)
         }
     }
 

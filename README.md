@@ -34,6 +34,16 @@ Engine tests, including the golden tests against the web app:
 cd Packages/AnalysisEngine && swift test
 ```
 
+App-layer regression tests (`SwimLabTests/SessionRegressionTests.swift`):
+the screen state in `SwimSession` must show exactly what the engine computed,
+and the review flow must apply corrections as the engine defines them. They
+guard the UI redesign in `UI_PLAN.md`:
+
+```bash
+xcodebuild -workspace SwimLab.xcworkspace -scheme SwimLab -derivedDataPath build/dd \
+  -destination "platform=iOS Simulator,name=iPhone 17 Pro" -only-testing:SwimLabTests test
+```
+
 Score the hand-labelled clips (same table as `node test/evaluate.mjs`):
 
 ```bash
@@ -116,6 +126,29 @@ iOS side; making the counter robust to this is web work.
 Debug builds have hooks for this investigation (`AutoRun.swift`,
 `ExtractionProbe.swift`, `-SwimLabStateless`, `-SwimLabDumpSteps`); none of
 them are in Release builds.
+
+## UI redesign baseline (UI_PLAN.md phase 0, 2026-11-27)
+
+Screenshots of the current UI with `ben.MOV`, default and
+accessibility-extra-large text, are in `docs/screenshots/baseline/`. At the
+largest text size the header breaks words ("Swim-Lab", "Ana-lyze") and the
+stroke count is cut off ("0 /…").
+
+Tracking time for `ben.MOV` (277 frames) through the auto-run path, in the
+Simulator on this Mac. These are Mac timings, not iPhone timings:
+
+| Simulator | Runtime | Tracking | Count |
+|---|---|---|---|
+| iPhone SE (3rd generation) | iOS 18.0 | 6.8 s | 14 |
+| iPhone 17 Pro Max | iOS 26.5 | 11.2 s | 12 |
+
+The same clip and the same build give 14 strokes on the iOS 18 runtime and
+12 on iOS 26.5: the frame-to-frame tracker sensitivity described above, now
+also between OS versions. Not investigated further here.
+
+Still to do for phase 0: the same timing on a physical iPhone (run the Debug
+build from Xcode with `-SwimLabAutoRun ben.MOV` and the clip in the app's
+Documents folder, then read `Documents/AutoRun/ben.MOV.summary.json`).
 
 ## Not done
 

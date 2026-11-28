@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A11A1E010000000000000001 /* AnalysisEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A11A1E010000000000000003 /* AnalysisEngine */; };
 		F21D0D4F8A257E4D71A84F55 /* Pods_SwimLab.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */; };
+		FCEC7D0258368E3A3FD6D02C /* Pods_SwimLabTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23A9F4C1898328026B2EC682 /* Pods_SwimLabTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,9 +33,12 @@
 		0375508D601084C50D0E9B7E /* Pods-SwimLab.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLab.release.xcconfig"; path = "Target Support Files/Pods-SwimLab/Pods-SwimLab.release.xcconfig"; sourceTree = "<group>"; };
 		0383B2A7656D62CD751ED098 /* Pods-SwimLab.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLab.debug.xcconfig"; path = "Target Support Files/Pods-SwimLab/Pods-SwimLab.debug.xcconfig"; sourceTree = "<group>"; };
 		039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SwimLab.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		23A9F4C1898328026B2EC682 /* Pods_SwimLabTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SwimLabTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D3E7D1175173368A7AC273F /* Pods-SwimLabTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLabTests.debug.xcconfig"; path = "Target Support Files/Pods-SwimLabTests/Pods-SwimLabTests.debug.xcconfig"; sourceTree = "<group>"; };
 		591022CD2FFDE91A00B6D218 /* SwimLab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwimLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		591022DD2FFDE91C00B6D218 /* SwimLabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwimLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		591022E72FFDE91C00B6D218 /* SwimLabUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwimLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		70CB4C209339DC62F7257DFA /* Pods-SwimLabTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SwimLabTests.release.xcconfig"; path = "Target Support Files/Pods-SwimLabTests/Pods-SwimLabTests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +79,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FCEC7D0258368E3A3FD6D02C /* Pods_SwimLabTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -114,6 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				039B63C2A52A86E7A4A5A7E1 /* Pods_SwimLab.framework */,
+				23A9F4C1898328026B2EC682 /* Pods_SwimLabTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -123,6 +129,8 @@
 			children = (
 				0383B2A7656D62CD751ED098 /* Pods-SwimLab.debug.xcconfig */,
 				0375508D601084C50D0E9B7E /* Pods-SwimLab.release.xcconfig */,
+				4D3E7D1175173368A7AC273F /* Pods-SwimLabTests.debug.xcconfig */,
+				70CB4C209339DC62F7257DFA /* Pods-SwimLabTests.release.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -159,6 +167,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 591022F42FFDE91C00B6D218 /* Build configuration list for PBXNativeTarget "SwimLabTests" */;
 			buildPhases = (
+				33E110CD0314B0322A50F8F5 /* [CP] Check Pods Manifest.lock */,
 				591022D92FFDE91C00B6D218 /* Sources */,
 				591022DA2FFDE91C00B6D218 /* Frameworks */,
 				591022DB2FFDE91C00B6D218 /* Resources */,
@@ -229,11 +238,11 @@
 			);
 			mainGroup = 591022C42FFDE91A00B6D218;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A11A1E010000000000000002 /* XCLocalSwiftPackageReference "AnalysisEngine" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 591022CE2FFDE91A00B6D218 /* Products */;
-			packageReferences = (
-				A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */,
-			);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -269,6 +278,28 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		33E110CD0314B0322A50F8F5 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-SwimLabTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 		643E52D9C02CBF60C57DB590 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -512,6 +543,7 @@
 		};
 		591022F52FFDE91C00B6D218 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D3E7D1175173368A7AC273F /* Pods-SwimLabTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -530,6 +562,7 @@
 		};
 		591022F62FFDE91C00B6D218 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 70CB4C209339DC62F7257DFA /* Pods-SwimLabTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -620,7 +653,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */ = {
+		A11A1E010000000000000002 /* XCLocalSwiftPackageReference "AnalysisEngine" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/AnalysisEngine;
 		};
@@ -629,7 +662,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		A11A1E010000000000000003 /* AnalysisEngine */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A11A1E010000000000000002 /* XCLocalSwiftPackageReference "Packages/AnalysisEngine" */;
+			package = A11A1E010000000000000002 /* XCLocalSwiftPackageReference "AnalysisEngine" */;
 			productName = AnalysisEngine;
 		};
 /* End XCSwiftPackageProductDependency section */

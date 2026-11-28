@@ -1,0 +1,385 @@
+# SwimLab iOS: plan to redo the UI for iPhone
+
+Status: proposal, revision 2, 2026-11-27. Nothing here is built yet.
+Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
+extraction and `SwimSession`'s counting logic stay as they are.
+`swimlab-web` stays the reference for **counting**, not for **layout**.
+
+Changes since revision 1: live analytics are now the centre of the result
+screen; the rate chart is shown by default; review replays automatically and
+supports undoing each correction; the clip library is required before release;
+landscape gets an optional HUD; background tracking and themes are deferred;
+regression tests, error states and device testing are now explicit phases.
+
+## 1. Bottom line
+
+- **The current app is the web page, stacked.** `ContentView` is one
+  `ScrollView` of web panels. On a 6.1" portrait screen the video scrolls away
+  from the numbers and the chart that describe it.
+- **The defining feature is the sync.** Video, stroke ticks, live count,
+  live rate and the rate chart all follow one playhead, forwards, backwards
+  and while scrubbing. The redesign keeps that on one screen without scrolling,
+  instead of trading it for a simpler results page.
+- **Fix the structure, not the identity.** Pinned edge-to-edge video, native
+  navigation and sheets, fewer boxes and labels. Navy surfaces, pool aqua,
+  blue = left wrist, orange = right wrist, mono race-clock figures all stay.
+- **No engine changes.** Every number on screen comes from what the engine
+  already computes (`StrokeSet`, `LiveMetrics`, `RateSeries`, `StrokeFlag`)
+  from precomputed stroke times. Playback never reruns pose estimation.
+- **Rough size: 14 to 21 focused days** to a release candidate, by the phases
+  in section 7, including the library and a device pass. An estimate, not a
+  measurement.
+
+## 2. What is wrong on iPhone today
+
+Seen in `docs/screenshots/` (iPhone 17 Pro Simulator) and the code.
+
+| # | Problem | Where | Effect |
+|---|---|---|---|
+| 1 | One long scroll page. The video scrolls away as soon as you look at a chart. | `ContentView.body` | The live sync, the best part of the app, can't be seen: chart and video are never on screen together (`13-unslop-scrolled.png`). |
+| 2 | A landscape clip gets about a quarter of the height, inside a bordered panel with margins. | `PlayerSection.playerWidth` | The swimmer is small. |
+| 3 | Timecode HUD and Overlay picker float over the video. | `PlayerSection.videoBox` | They can hide the swimmer's arms. |
+| 4 | Review is a wall of 5 to 7 equal-weight buttons (`FlowLayout`). | `ReviewBar` | The answer doesn't stand out from Replay, Done or Add stroke (`03-review-question.png`). |
+| 5 | Two-step start: Choose video, then Analyze. | `ContentView.header` | An extra tap and a useless in-between state. |
+| 6 | The header spends ~150 pt on title, tagline and file name. | `ContentView.header` | Pushes the result below the fold. |
+| 7 | Instructions and legends in text: "Tap the chart to jump", "Use the pencil to check". | `RateSection`, `TrackingSection` | Reads like a web page. |
+| 8 | Developer detail in the main flow: MediaPipe, frame counts, rhythm strength, Export landmarks.json. | `TrackingSection` | Crowds out what a swimmer wants. |
+| 9 | Custom web buttons and bordered panels everywhere; no navigation bar, toolbar, sheets or menus. | `Theme.swift` | Doesn't feel like an iPhone app. |
+| 10 | Portrait only; no slow motion; nothing is saved between launches. | project settings, `PlaybackController`, `SwimSession` | Comparable apps all offer landscape, slow-mo and a clip list. |
+
+## 3. What comparable apps do
+
+| App | What it is | Pattern worth taking |
+|---|---|---|
+| Hudl Technique / Coach's Eye | Coach video review (Hudl now points users to OnForm) | Video fills the screen; thumb-operated scrubbing; slow motion; tools below the video, not on it. |
+| OnForm | Paid coach video platform | Library of clips as home; player with a bottom toolbar. Reviews complain about the subscription push. |
+| Swim Coach Plus HD | Swim-specific video app (iPad) | Stroke rate and speed computed from the video, shown next to the clip. |
+| Cadence Coach, Swim Coach Tools | Tap-along stroke-rate tools | One big rate number, readable on deck. |
+| SwimPulse, Swim Smooth | Watch-based swim analytics | Headline metrics, then a stroke-rate chart. |
+| MotionCoach, KinetiQ, Form Analyzer, Stride | AI pose apps (general sports) | Skeleton overlay as a toolbar toggle; share sheet for export. |
+| Apple Photos, Apple Fitness, TV sports graphics | Platform and broadcast references | Filmstrip scrubber under the video; a big live figure with small secondary figures; compact on-video score bug in landscape. |
+
+None of them count strokes automatically while the video plays and ask only
+about the doubtful spots. That, plus the live sync, is what the result screen
+is built around.
+
+## 4. Definitions: strokes and cycles
+
+The UI must use these words consistently. They match the engine and the web.
+
+- **Stroke** = one arm's hand entry. Freestyle and backstroke take two strokes
+  per cycle. The count, the timeline ticks and the Strokes list are strokes.
+- **Cycle** = both arms, two strokes (`StrokeAnalysisResult.cycleCount`).
+- **Stroke rate** = strokes per minute (`/min`). Shown everywhere as
+  "strokes/min" on first use, "/min" after.
+- **Cycle regime.** When only one arm is tracked cleanly, each detected event
+  is a whole cycle and counts as two strokes; the second stroke's time is
+  estimated. The UI shows those estimated ticks hollow, and the Strokes list
+  marks them "estimated", so the count never silently looks more certain than
+  it is.
+
+Open question: many swim coaches quote rate in cycles per minute. See
+decision 2.
+
+## 5. The new design
+
+### 5.1 Flow
+
+```
+Home (library) ──choose video──▶ Tracking ──▶ Result ──rotate──▶ Full-screen player
+ │                                  │            │
+ │                              (cancel →        ├─ Review (bottom sheet)
+ │                               back to Home)   ├─ Tracking details (sheet)
+ └─ Filming guide (sheet)                        └─ ⋯ menu: Overlay, Rename, Share,
+                                                    Undo all, Re-analyze, Export
+```
+
+- **Home.** Before phase 6: empty state with "Choose swim video" (Photos
+  picker; Files in a menu) and "How to film". From phase 6: the clip library
+  (5.6) above the same button.
+- **Choosing a video starts tracking.** No Analyze button. Re-analyze lives in
+  the ⋯ menu.
+- **Tracking screen.** First frame as a still, progress bar, "Frame 120 of
+  277", Cancel. Leaving the app pauses tracking, as today.
+
+### 5.2 Result screen (portrait)
+
+Priority from top to bottom, as requested:
+
+```
+┌──────────────────────────────┐
+│ ‹ Clips      ben.MOV     ◐ ⋯ │  nav bar; ◐ = tracking quality dot
+├──────────────────────────────┤
+│                              │
+│   1. VIDEO, edge to edge     │  pinned
+│                              │
+├──────────────────────────────┤
+│ 2. ▶ ‹ › 0:07.5  0.5×        │  controls
+│    |‖|‖|‖|‖|‖|  ticks        │  timeline: auto ticks, flags amber,
+├──────────────────────────────┤           edits aqua, estimated hollow
+│ 3. 39 /min        4 of 6     │  LIVE: rate · stroke count
+│    avg 33/min · last 1.53 s · 0:06.4    LIVE secondary
+├──────────────────────────────┤
+│ 4. ● 1 stroke to check    ›  │  only when there are open flags
+├──────────────────────────────┤
+│ 5. [ Stroke rate | Strokes ] │  segmented, Stroke rate default
+│    ╭─╮  ╭──●──╮   rate chart │  playhead + highlighted current point
+│ ───╯ ╰──╯     ╰──            │
+│    Clip: avg 33 · 31–46 · 30%│  CLIP statistics, muted
+└──────────────────────────────┘
+   video, 2, 3 and 4 never scroll; section 5 scrolls if it must
+```
+
+- **Video, pinned, edge to edge.** No border or margins; nothing on the video
+  but a small clock while playing. Overlay (Off / Arms / Full pose) moves to a
+  toolbar button and the ⋯ menu. Tall (portrait) clips are capped at 45% of
+  the screen height and centred on black, so sections 2 to 4 always fit.
+- **Controls and timeline.** Play/pause, frame step, clock, speed cycling 1x /
+  0.5x / 0.25x, and the stroke-marked timeline (`TimelineBar`, reworked).
+  Drag to scrub; a light `sensoryFeedback(.selection)` as the playhead crosses
+  each stroke.
+- **Live analytics** (the core of the screen):
+  - Primary, large mono: **current stroke rate** (`LiveMetrics.rateSpm`, the
+    rate over the last three strokes, as on the web) and **live stroke count**
+    "4 of 6" (`LiveMetrics.strokeCount` of the clip total).
+  - Secondary, small: **average rate** to this point, **last stroke interval**
+    (time between the two most recent strokes before the playhead), **swim
+    time** (`LiveMetrics.swimTimeS`).
+  - All values are a pure function of the playhead time and the current
+    `StrokeSet`, so they are right when playing, paused, scrubbing backward or
+    jumping from the chart.
+  - Animation: `contentTransition(.numericText())` on the count and rate when
+    they change (once per stroke); a brief aqua flash on the count. The swim
+    clock is not animated. Nothing animates while scrubbing faster than a
+    stroke per frame.
+  - Before the swim starts the figures show dashes; after it ends they show
+    the final values with a small "Final" tag (`LiveMetrics.final`).
+- **Live versus clip.** Live figures are white and sit directly under the
+  timeline. Whole-clip statistics (average, range, variation, start-to-finish
+  fade) sit under the chart, muted, behind a "Clip" label. Same unit styling,
+  different place and weight; no figure appears in both without its label.
+- **Review notification.** One row, amber dot, "1 stroke to check". Tapping
+  it opens review (5.3). Hidden when there is nothing open; after review it
+  becomes "Reviewed · 2 corrections" in grey, which also opens review to
+  undo.
+- **Stroke rate tab (default).** The rate chart (Swift Charts) with the moving
+  playhead (`ChartPlayhead`), the current point enlarged and labelled, and
+  drag-to-seek (`chartXSelection`). Clip statistics underneath.
+- **Strokes tab.** Every stroke with time, interval and source (auto,
+  estimated, added, kept after review); tap to seek. This is where manual add
+  and remove live (toolbar `+` / `−` at the playhead while this tab shows).
+- **Tracking quality.** A dot in the nav bar (green good / amber patchy / red
+  poor) with the verdict as its accessibility label. Tapping it opens the
+  Tracking details sheet: wrist chart, pose and wrist figures, rhythm
+  strength, frames and fps, Export landmarks.json. When tracking is poor, a
+  one-line warning also appears in the review row position.
+
+Fits on screen: on a 6.1" iPhone (844 pt tall), status and nav bar ≈ 100,
+16:9 video at 390 wide ≈ 220, controls and timeline ≈ 80, live metrics ≈ 90,
+review row ≈ 44, segmented control ≈ 40, leaving ≈ 230 pt for the chart above
+the home indicator. To be checked in phase 3 on the smallest supported phone.
+
+### 5.3 Review sheet
+
+Opening review seeks to the first open flag and plays the flagged segment
+(flag start − 0.5 s to end + 0.5 s) at 0.25x, looping, overlay set to Arms.
+The sheet stays at a small detent so the swimmer is visible above it.
+
+```
+ Stroke 4 · 0:07.5            1 of 2   ‹ ›
+ Two strokes very close together.
+ ┌──────────────────┐ ┌──────────────────┐
+ │  There are two   │ │  It's only one   │
+ └──────────────────┘ └──────────────────┘
+          Skip        ↻ 1× / 0.25×
+```
+
+- Answers are written as statements about what the swimmer did, not as edit
+  commands ("It's only one" rather than "Remove one"). Wording per flag kind
+  lives in `Copy.swift`.
+- Answering applies the correction at once: ticks, live figures, chart and
+  clip statistics all update in the same frame, then the sheet moves to the
+  next flag and replays it. After the last one the sheet shows a summary and
+  closes.
+- Touching the scrubber or the video stops the auto-replay; the sheet stays.
+- **Undo per correction.** Each answer and each manual add or remove is one
+  entry in an edit history. The sheet's summary and the Strokes list show
+  each correction with an Undo button; ⋯ › Undo all stays.
+- **Auto versus reviewed.** Timeline ticks and Strokes rows show the source:
+  auto (white), estimated (hollow), added by you (aqua), kept after review
+  (white with a check). The count reads "6 strokes · reviewed" once every flag
+  is answered, "6 strokes · 1 unchecked" while some are open.
+
+### 5.4 Full-screen landscape player
+
+Rotating the phone, or the full-screen button, shows the video full screen
+with controls and timeline that fade after 3 s, as in Photos. An optional HUD,
+top-left, shows current rate and live count in a small translucent pill (two
+figures, no labels beyond units). A HUD button toggles it; the choice is
+remembered. The review sheet works here too, as a side panel.
+
+### 5.5 Visual system
+
+- Native navigation bar, toolbar, `Menu`, sheets, `.borderedProminent` and
+  `.bordered` buttons tinted aqua, replacing `ControlButtonStyle` for most
+  actions.
+- Drop the bordered `Panel` around every section; use spacing and hairline
+  dividers. Cards only in sheets.
+- No instructional text where behaviour is obvious; legends only on the
+  Tracking details chart.
+- Mono figures for every number; Dynamic Type tested at the three largest
+  sizes.
+- Dark theme only for now (decision 5).
+
+### 5.6 Clip library (phase 6)
+
+- Home lists saved analyses: thumbnail, name, date, count, average rate,
+  review state. Tap to reopen instantly, without tracking.
+- Rename (context menu or tap the title in the result screen), delete (swipe,
+  with confirmation), nothing else. No accounts, sync, athletes or teams.
+- Storage: one folder per clip in Application Support: the video copy,
+  `landmarks.json` (the existing exporter format), `edits.json` (the edit
+  history), `meta.json` (name, dates, engine version, saved count). Plain
+  `Codable` files, no SwiftData: easy to inspect, test and migrate.
+- On open, the engine reruns on the saved landmarks and edits (milliseconds,
+  deterministic). If the engine version changed and the count differs from the
+  saved one, the result shows "Recounted with a newer version" rather than
+  changing silently.
+- Every analysis is saved automatically when tracking finishes; edits save as
+  they are made.
+
+## 6. Error and edge states
+
+| State | What the user sees |
+|---|---|
+| Video won't load or isn't a video | Home stays; inline error with the file name and "Choose another" (exists as `loadFailure`). |
+| Tracking cancelled | Back to Home; nothing saved; no error. |
+| Tracking failed | Tracking screen shows the error and "Try again" / "Choose another". |
+| No swimmer found or too few strokes | Result screen with the video and a plain message instead of metrics; filming guide link. Saved so it can be watched. |
+| Poor tracking | Full result, red quality dot, one-line warning ("Tracking was patchy; the count may be off") above the tabs. |
+| Very short or very long clip | Same flows; check timeline and chart readability at both ends in phase 7. |
+| Storage full when saving | Analysis still shown; "Couldn't save this clip" with the reason. |
+
+## 7. Phases
+
+Each phase ends with Simulator screenshots in `docs/screenshots/` on the
+smallest supported iPhone and a Pro Max, one at the largest Dynamic Type
+size, and the regression tests passing.
+
+| Phase | Days | Work | Acceptance criteria |
+|---|---|---|---|
+| 0. Guardrails | 1 | App-level regression tests (below); baseline screenshots; first timing of tracking on a physical iPhone. | Tests pass on the current UI; device timing recorded in the README. |
+| 1. Structure | 2–3 | `NavigationStack`; Home / Tracking / Result split; auto-start on import; pinned edge-to-edge video; ⋯ menu; error states from section 6. | Each error state reachable and shown as in section 6. Cancel returns Home. |
+| 2. Player | 1–2 | Controls and timeline under the video; speed; haptics; frame step; nothing over the video; tick styles for auto/estimated/edited. | A flagged spot can be found and played at 0.25x one-handed. |
+| 3. Live analytics | 2–3 | Live metric block; clip statistics; Stroke rate tab default with playhead, highlighted current point, drag-to-seek; quality dot. | Video, timeline, live metrics and chart visible together without scrolling on the smallest phone with a 16:9 clip. Scrubbing backward gives the same figures as playing forward to that time (unit test). No dropped frames during playback in Instruments. |
+| 4. Review | 2–3 | Review sheet with auto-seek, slow-mo loop, statement answers; edit history with per-correction undo; auto vs reviewed marking; Strokes tab with add/remove. | Every flag answerable in one tap after opening review. Undoing any single correction restores exactly the prior count, ticks and chart (unit test). |
+| 5. Landscape and polish | 2 | Full-screen player with HUD toggle; Tracking details sheet; native controls; copy pass; VoiceOver labels for live figures. | HUD can be hidden and stays hidden. VoiceOver reads count and rate. |
+| 6. Library | 3–4 | Section 5.6. | Save, reopen, rename, delete work across app restarts; reopened clip shows the same count, edits and review state with no tracking. |
+| 7. Device pass | 1–2 | Physical iPhone: tracking time, playback smoothness with live updates, readability on a pool deck in daylight, a few swimmers trying it unprompted. | Findings written up; fixes or new decisions listed before release. |
+
+### Regression tests
+
+- **Engine:** the existing `WebGoldenTests` and evaluation clips, unchanged.
+  Any count change fails the build.
+- **App layer (new, `SwimLabTests`):** for each golden fixture, load it into
+  `SwimSession` without the UI and check that the numbers the views read
+  (count, rate series, live metrics at a set of times, flags) equal the
+  engine's. Scripted edits: answer, undo one, undo all, compare with the
+  golden edit cases.
+- **Persistence:** save and reload every fixture; count, edits and flags
+  identical.
+- **Live metrics:** for random playhead times, the value after seeking equals
+  the value after playing to that time.
+
+## 8. Files
+
+| Change | Files |
+|---|---|
+| Split the screen | `ContentView.swift` → `HomeView.swift`, `TrackingView.swift`, `ResultView.swift`; `NavigationStack` in `SwimLabApp.swift` |
+| Pinned player, overlay in toolbar | `PlayerSection.swift`, `PoseOverlay.swift` |
+| Controls, timeline, speed, haptics, tick styles | `TimelineBar.swift`, `PlaybackController.swift` (`rate`, segment loop) |
+| Live analytics | `StatsReadout` in `PlayerSection.swift` → `LiveMetricsView.swift`; last interval and running average derived in the app from `StrokeSet.strokeTimesMS` |
+| Rate chart default, clip statistics | `RateSection.swift`, `ChartPlayhead.swift` |
+| Strokes tab | new `StrokeList.swift` |
+| Tracking dot and details sheet | `TrackingSection.swift` → `TrackingDetailsSheet.swift`; `LandmarkJSONExporter.swift` |
+| Review sheet | `ReviewBar.swift` → `ReviewSheet.swift`; `FlowLayout` goes; answer wording in `Copy.swift` |
+| Edit history and undo per correction | `SwimSession.swift` (replace the added/removed sets with an ordered list of corrections; the engine's `editStrokes` is still called with the sets derived from it) |
+| Error states | `SwimSession.swift`, `HomeView.swift`, `TrackingView.swift` |
+| Native controls, fewer panels | `Theme.swift` |
+| Landscape and HUD | project settings (landscape for the full-screen view only), new `FullScreenPlayer.swift` |
+| Library | new `ClipStore.swift` (folders and `Codable` files), `ClipLibraryView.swift` |
+| Tests | `SwimLabTests/` (app layer, persistence, live metrics) |
+
+`SwimSession` stays the single owner of screen state for the open clip;
+`ClipStore` owns what is on disk.
+
+## 9. Tradeoffs and conflicts
+
+1. **Chart visible by default versus screen height.** Pinned video, controls,
+   live metrics and the review row leave about 230 pt for the chart on a 6.1"
+   phone with a 16:9 clip, less on smaller phones and with portrait clips.
+   The plan caps tall video at 45% height and lets only the tab area scroll.
+   If that is too tight on the smallest phone, the chart shrinks before the
+   live metrics do.
+2. **"Last stroke interval" is not what the web shows.** The web's live
+   interval is the mean of the last three intervals (`LiveMetrics.strokeIntervalS`).
+   A single last interval is jumpier and, in cycle regime, depends on an
+   estimated stroke time. Computing it in the app needs no engine change but
+   means iOS shows a figure the web does not. Decision 3.
+3. **Live rate is the last three strokes, not instantaneous.** It lags a real
+   tempo change by about two strokes. Making it more instant would be an
+   engine change, to be tried in `swimlab-web` first. Not in this plan.
+4. **Animation versus readability while scrubbing.** Numeric transitions look
+   good at playback speed and blur during fast scrubbing; they are switched
+   off while the scrubber is being dragged.
+5. **Auto slow-motion replay versus control.** Automatic seeking and looping
+   is effortless until the user wants to look elsewhere. Any touch on the
+   video or scrubber stops it.
+6. **Per-correction undo changes edit storage.** Today edits are two sets
+   (added, removed). An ordered history is needed for single undo and for
+   showing reviewed versus auto. The engine call stays the same, but the
+   saved format in the library is the history, so it should be settled before
+   phase 6.
+7. **Library recount on open.** Recomputing from landmarks keeps one source
+   of truth but means an engine update can change a saved count. The plan
+   shows that rather than hiding it; the alternative (store final results,
+   never recount) freezes old bugs.
+8. **Storage.** Saved clips keep a full video copy; a few minutes of 4K is
+   hundreds of MB. The library should show each clip's size. Trimming or
+   compressing is out of scope.
+9. **iOS port no longer mirrors the web layout.** `PLAN.md` treated the web as
+   the source of truth for everything; this plan limits that to counting.
+
+## 10. Deferred
+
+- Background tracking (`BGContinuedProcessingTask`, iOS 26): only if phase 0
+  or 7 shows tracking regularly takes long enough that people leave the app.
+- Light or outdoor theme: only if the phase 7 daylight test shows the dark
+  theme is hard to read on deck.
+- Compare two clips side by side, sharing results as an image, Apple Watch,
+  accounts, sync, athlete profiles, teams.
+
+## 11. Decisions needed
+
+1. **Let the iOS layout diverge from the web** (counting stays identical).
+   Recommendation: yes.
+2. **Rate unit:** strokes/min only, or also cycles/min (or seconds per cycle)
+   for coaches? Recommendation: strokes/min everywhere, cycle time in the
+   Strokes tab and Tracking details only.
+3. **Last stroke interval:** single last interval, as asked, or the web's mean
+   of the last three? Recommendation: show the single last interval, label it
+   "last", and keep the three-stroke mean behind the current rate.
+4. **Library storage format:** plain folders and `Codable` files (recommended)
+   or SwiftData.
+5. **Smallest supported iPhone** for the "fits without scrolling" criterion.
+   Recommendation: the smallest phone iOS 17 still supports in the Simulator
+   list, with a 16:9 clip.
+
+## Sources
+
+- [Swim Coach Plus HD](https://apps.apple.com/app/id431583002)
+- [Onform: Video Analysis App](https://apps.apple.com/us/app/id1490334045) and [reviews](https://justuseapp.com/en/app/1490334045/onform-video-analysis-app/reviews)
+- [Hudl Technique support](https://twww.hudl.com/support/technique), [Moving to OnForm from Hudl Technique](https://glennpaulley.ca/curling/2021/08/24/moving-to-onform-from-hudl-technique/), [Coach's Eye alternatives](https://coachway.io/articles/coachs-eye-alternatives/)
+- [SwimPulse](https://apps.apple.com/us/app/id1415525976?l=en-us), [Swim Smooth](https://apps.apple.com/us/app/swim-smooth/id1516271521)
+- [Cadence Coach](https://apps.apple.com/gr/app/cadence-coach/id1262128524?l=el), [Swim Coach Tools](https://apps.apple.com/us/app/id6775701429)
+- [MotionCoach](https://apps.apple.com/app/id6759362075), [KinetiQ](https://apps.apple.com/us/app/id6759337768), [Stride](https://apps.apple.com/app/id6738590011), [Form Analyzer](https://apps.apple.com/am/app/form-analyzer/id6747382314)
