@@ -40,7 +40,10 @@ final class SwimSession {
     private(set) var canAnalyze = false
     private(set) var isTracking = false
     private(set) var progress: (done: Int, total: Int) = (0, 0)
+    /// Why the chosen video could not be read. Shown on Home.
     var errorMessage: String?
+    /// Why tracking failed. Shown on the tracking screen, with Try again.
+    private(set) var trackingError: String?
 
     // MARK: Result
 
@@ -73,6 +76,19 @@ final class SwimSession {
     @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     var fileName: String { video?.displayName ?? "" }
+
+    /// The screen past Home that the current state calls for, if any.
+    enum ClipScreen: Equatable {
+        case loading, tracking, failed, result
+    }
+
+    var clipScreen: ClipScreen? {
+        if isLoadingVideo { return .loading }
+        if isTracking { return .tracking }
+        if trackingError != nil { return .failed }
+        if analysis != nil { return .result }
+        return nil
+    }
     var hasEdits: Bool { !addedMS.isEmpty || !removedMS.isEmpty || !dismissed.isEmpty }
     var currentFlag: StrokeFlag? { reviewing && flags.indices.contains(reviewIndex) ? flags[reviewIndex] : nil }
 
@@ -99,7 +115,7 @@ final class SwimSession {
     }
 
     /// Takes a new video: clears the previous result, deletes the previous
-    /// copy, and enables Analyze once the file proves readable.
+    /// copy, and starts tracking once the file proves readable.
     func setVideo(_ picked: PickedVideo) async {
         resetForNewVideo()
         video?.deleteCopy()
@@ -118,6 +134,7 @@ final class SwimSession {
                 return
             }
             canAnalyze = true
+            analyze()
         } catch {
             guard video == picked else { return }
             errorMessage = Self.loadFailure(picked.displayName)
@@ -126,6 +143,7 @@ final class SwimSession {
 
     private func resetForNewVideo() {
         errorMessage = nil
+        trackingError = nil
         analysis = nil
         strokes = nil
         rate = nil
@@ -140,12 +158,11 @@ final class SwimSession {
     func analyze() {
         guard let video, canAnalyze, !isTracking else { return }
         errorMessage = nil
-        analysis = nil
-        strokes = nil
-        rate = nil
-        flags = []
-        exportURL = nil
-        playback.unload()
+        trackingError = nil
+        // A previous result of this video stays until the new run replaces
+        // it, so cancelling Track again returns to it. A new video has
+        // already cleared it in `setVideo`.
+        playback.pause()
         isTracking = true
         progress = (0, 0)
         holdAwake(true)
@@ -198,8 +215,13 @@ final class SwimSession {
         case .failure(let error) where error is CancellationError:
             break
         case .failure(let error):
-            errorMessage = "Tracking failed: \(error.localizedDescription) Try running it again."
+            trackingError = "\(error.localizedDescription) Try running it again, or choose another video."
         }
+    }
+
+    /// Leaves a failed tracking run: back to Home with nothing shown.
+    func dismissTrackingError() {
+        trackingError = nil
     }
 
     /// Shows a finished analysis with no corrections: after tracking, and (with

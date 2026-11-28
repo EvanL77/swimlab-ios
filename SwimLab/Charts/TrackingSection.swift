@@ -102,13 +102,6 @@ struct TrackingSection: View {
                 .foregroundStyle(Color.secondaryText)
                 .padding(.top, 16)
 
-            if let exportURL = session.exportURL {
-                ShareLink(item: exportURL) {
-                    Label("Export landmarks.json", systemImage: "arrow.down.to.line")
-                }
-                .buttonStyle(.control)
-                .padding(.top, 12)
-            }
         }
     }
 

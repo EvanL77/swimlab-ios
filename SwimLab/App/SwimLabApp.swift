@@ -10,7 +10,7 @@ struct SwimLabApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environment(session)
                 .preferredColorScheme(.dark)
                 .tint(.accent)

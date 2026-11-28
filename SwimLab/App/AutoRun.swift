@@ -36,7 +36,7 @@ enum AutoRun {
             session.analyze()
             while session.isTracking { try await Task.sleep(for: .milliseconds(100)) }
             guard let analysis = session.analysis, let strokes = session.strokes else {
-                finish(["clip": clip, "error": session.errorMessage ?? "no result"])
+                finish(["clip": clip, "error": session.trackingError ?? session.errorMessage ?? "no result"])
                 return
             }
             let base = analysis.base

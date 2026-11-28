@@ -1,6 +1,7 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
-Status: proposal, revision 2, 2026-11-27. Nothing here is built yet.
+Status: revision 2, approved 2026-11-27. Phase 0 and phase 1 built; see
+section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
 extraction and `SwimSession`'s counting logic stay as they are.
 `swimlab-web` stays the reference for **counting**, not for **layout**.
@@ -383,3 +384,32 @@ size, and the regression tests passing.
 - [SwimPulse](https://apps.apple.com/us/app/id1415525976?l=en-us), [Swim Smooth](https://apps.apple.com/us/app/swim-smooth/id1516271521)
 - [Cadence Coach](https://apps.apple.com/gr/app/cadence-coach/id1262128524?l=el), [Swim Coach Tools](https://apps.apple.com/us/app/id6775701429)
 - [MotionCoach](https://apps.apple.com/app/id6759362075), [KinetiQ](https://apps.apple.com/us/app/id6759337768), [Stride](https://apps.apple.com/app/id6738590011), [Form Analyzer](https://apps.apple.com/am/app/form-analyzer/id6747382314)
+
+## 12. Progress
+
+**Phase 0 (2026-11-27).** `SwimLabTests/SessionRegressionTests.swift`
+(30 cases), baseline screenshots in `docs/screenshots/baseline/`. Still open:
+tracking time on a physical iPhone.
+
+**Phase 1 (2026-11-27).** `RootView` (navigation) and `HomeView`,
+`TrackingView`, `ResultView`; `ContentView` is gone and `PlayerSection` is now
+the pinned, edge-to-edge `VideoStage`. Choosing a video starts tracking. The
+overlay picker and the ⋯ menu (Undo all, Track again, Export landmarks, How to
+film) are in the navigation bar. Screenshots in `docs/screenshots/phase1/`.
+
+Checked in the Simulator: result on iPhone 17 Pro and SE with the video
+pinned while the rest scrolls; tapping a chart seeks the visible video;
+Track again shows progress and Cancel returns to the previous result; Cancel
+on a new clip returns Home; back to Home keeps the last result one tap away;
+an unreadable file returns Home with the error.
+
+Not exercised: the tracking-failed screen and the no-strokes panel (no clip
+triggers either), and the Photos and Files pickers (the debug auto-run path
+skips them).
+
+Differences from section 5 for phase 1:
+- Until the library exists (phase 6), Home shows the last result as one row,
+  so a back swipe does not lose an analysis that took a minute to track.
+- Track again keeps the current result until the new run finishes.
+- The clock and play button still sit on the video; they move under it in
+  phase 2. The stats, review bar and charts are unchanged below it.

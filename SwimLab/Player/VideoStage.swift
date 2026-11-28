@@ -1,15 +1,13 @@
 import AnalysisEngine
 import SwiftUI
 
-/// The video with its overlay and readouts, the time bar and the review bar.
-/// The layout follows the web player's container rules: on a wide player the
-/// swim figures sit on the video like a broadcast readout; on a narrow one
-/// they become a strip under it, in four columns or two.
-struct PlayerSection: View {
+/// The clip, edge to edge and pinned above everything else on the result
+/// screen. As wide as the screen allows while staying within `maxHeight`, so
+/// a tall clip cannot push the figures below off the screen.
+struct VideoStage: View {
     @Environment(SwimSession.self) private var session
     let analysis: SwimSession.Analysis
-    let strokes: StrokeSet
-    let viewportHeight: CGFloat
+    let maxHeight: CGFloat
 
     @State private var availableWidth: CGFloat = 0
 
@@ -17,42 +15,22 @@ struct PlayerSection: View {
         CGFloat(analysis.extraction.width) / CGFloat(max(analysis.extraction.height, 1))
     }
 
-    /// As wide as the clip allows while the video still fits the screen.
-    private var playerWidth: CGFloat {
-        let maxVideoHeight = max(240, viewportHeight - 156)
-        return min(availableWidth, maxVideoHeight * aspect)
-    }
-
     var body: some View {
-        let width = playerWidth
-        let statsOnVideo = width > 560
-        VStack(spacing: 12) {
+        let width = max(0, min(availableWidth, maxHeight * aspect))
+        ZStack {
             if width > 0 {
-                videoBox(statsOnVideo: statsOnVideo)
-                    .frame(width: width, height: width / aspect)
-
-                if !statsOnVideo {
-                    StatsReadout(strokes: strokes, playback: session.playback, style: width <= 400 ? .twoColumns : .fourColumns)
-                }
-
-                ReviewBar(strokes: strokes)
-
-                let note = Copy.swimNote(strokes: strokes, base: analysis.base)
-                Text(note.text)
-                    .font(.footnote)
-                    .foregroundStyle(note.warn ? Color.warn : Color.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                videoBox.frame(width: width, height: width / aspect)
             }
         }
-        .frame(width: width > 0 ? width : nil)
         .frame(maxWidth: .infinity)
+        .frame(height: width > 0 ? width / aspect : maxHeight)
+        .background(Color.black)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { availableWidth = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Video with swimming overlay")
     }
 
-    private func videoBox(statsOnVideo: Bool) -> some View {
-        @Bindable var session = session
+    private var videoBox: some View {
         let playback = session.playback
         return ZStack {
             PlayerLayerView(player: playback.player)
@@ -64,22 +42,15 @@ struct PlayerSection: View {
         .overlay(alignment: .topLeading) {
             TimelineView(.animation) { _ in
                 Text(Format.clock(playback.timeS))
-                    .font(.figure(.title2))
+                    .font(.figure(.headline))
                     .foregroundStyle(Color.text)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
                     .background(Color.hud, in: RoundedRectangle(cornerRadius: Radius.inset))
             }
-            .padding(12)
+            .padding(8)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-        }
-        .overlay(alignment: .topTrailing) {
-            if statsOnVideo {
-                StatsReadout(strokes: strokes, playback: playback, style: .onVideo)
-                    .padding(12)
-                    .allowsHitTesting(false)
-            }
         }
         .overlay(alignment: .bottomLeading) {
             Button {
@@ -91,48 +62,8 @@ struct PlayerSection: View {
                     .frame(width: 44, height: 44)
                     .background(Color.hud, in: Circle())
             }
-            .padding(12)
+            .padding(8)
             .accessibilityLabel(playback.isPlaying ? "Pause" : "Play")
-        }
-        .overlay(alignment: .bottomTrailing) {
-            HStack(spacing: 8) {
-                Text("Overlay")
-                    .font(.footnote)
-                    .foregroundStyle(Color.secondaryText)
-                    .accessibilityHidden(true)
-                // A menu with its own label, so the value matches the
-                // footnote size of "Overlay" the way the web select does.
-                Menu {
-                    Picker("Overlay", selection: $session.overlayMode) {
-                        ForEach(OverlayMode.allCases) { mode in
-                            Text(mode.label).tag(mode)
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(session.overlayMode.label)
-                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(Color.text)
-                    .padding(.horizontal, 8)
-                    .frame(minHeight: 36)
-                    .background(Color.control, in: RoundedRectangle(cornerRadius: 4))
-                    .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Overlay")
-                .accessibilityValue(session.overlayMode.label)
-            }
-            .padding(.leading, 12)
-            .padding(.trailing, 4)
-            .padding(.vertical, 4)
-            .background(Color.hud, in: RoundedRectangle(cornerRadius: Radius.inset))
-            .padding(12)
-        }
-        .background(Color.black)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.panel))
-        .overlay {
-            RoundedRectangle(cornerRadius: Radius.panel).strokeBorder(Color.line, lineWidth: 1)
         }
     }
 }
@@ -141,7 +72,7 @@ struct PlayerSection: View {
 /// with the clock, rate and time per stroke come from the latest few strokes,
 /// and all of them settle on the whole-swim figures once the swim is over.
 struct StatsReadout: View {
-    enum Style { case onVideo, fourColumns, twoColumns }
+    enum Style { case fourColumns, twoColumns }
 
     let strokes: StrokeSet
     let playback: PlaybackController
@@ -172,28 +103,6 @@ struct StatsReadout: View {
     @ViewBuilder
     private func content(live: LiveMetrics, rate: String?, interval: String?, swimTime: String) -> some View {
         switch style {
-        case .onVideo:
-            Grid(alignment: .trailingFirstTextBaseline, horizontalSpacing: 20, verticalSpacing: 4) {
-                GridRow {
-                    label("Strokes").gridColumnAlignment(.leading)
-                    count(live)
-                }
-                GridRow {
-                    label("Stroke rate")
-                    figure(rate, unit: "/min")
-                }
-                GridRow {
-                    label("Per stroke")
-                    figure(interval, unit: "s")
-                }
-                GridRow {
-                    label("Swim time")
-                    figure(swimTime, unit: nil)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color.hud, in: RoundedRectangle(cornerRadius: Radius.inset))
         case .fourColumns, .twoColumns:
             let columns = Array(
                 repeating: GridItem(.flexible(), spacing: 12, alignment: .topLeading),
@@ -216,7 +125,7 @@ struct StatsReadout: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(style == .onVideo ? .footnote : .caption)
+            .font(.caption)
             .foregroundStyle(Color.secondaryText)
             .lineLimit(1)
     }

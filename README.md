@@ -9,7 +9,8 @@ files. `PLAN.md` is the plan this follows.
 
 ```
 SwimLab/                 the app (SwiftUI, iOS 17)
-  App/                   SwimLabApp, SwimSession (all screen state), theme, copy
+  App/                   SwimLabApp, SwimSession (all screen state), Home, Tracking and
+                         Result screens, theme, copy
   Extraction/            MediaPipe pose extraction, browser-matching frame converter
   Player/  Review/  Charts/  Guide/  Export/
 Packages/AnalysisEngine  the counting engine and its tests
