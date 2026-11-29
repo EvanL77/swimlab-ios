@@ -1,6 +1,6 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
-Status: revision 2, approved 2026-11-27. Phases 0 to 5 built; see
+Status: revision 2, approved 2026-11-27. Phases 0 to 6 built; see
 section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
 extraction and `SwimSession`'s counting logic stay as they are.
@@ -549,3 +549,46 @@ it for every clip before, during and after the swim.
 Not done: review as a side panel in landscape (the review button is in the
 portrait screen, so review happens in portrait for now). Not checked: the
 landscape player at the largest text sizes, and on a device.
+
+**Phase 6 (2026-11-28).** Clip library (`ClipStore`, `SwimLab/Library/`).
+
+How clips are stored:
+- Each tracked clip is saved when tracking finishes. The video copy is moved
+  (not copied) into `Application Support/Clips/<id>/`, beside
+  `landmarks.json` (the export format), `edits.json` (the correction
+  history, now `Codable`), `meta.json` (name, dates, engine version, saved
+  count, rate and review state) and `thumbnail.jpg`.
+- Every correction and undo saves the history at once. Track again on a saved
+  clip replaces its landmarks and clears its corrections.
+- `PickedVideo.deleteCopy` no longer touches a video inside the library.
+
+Using the library:
+- Home lists saved clips, newest first: still, name, count, rate, date, size
+  on this iPhone, and "N to check" or "Reviewed" (the date drops the time to fit the SE). The introduction text shows only while the
+  library is empty.
+- Tapping a clip reopens it without tracking. The engine runs again on the
+  saved landmarks and the saved history is applied.
+- Swipe or long-press to rename or delete; delete asks first. The result
+  screen's ⋯ menu also has Rename.
+- If a reopened clip counts differently from its saved count, the result says
+  so ("Recounted with a newer version: 12 when saved, 11 now") instead of
+  changing silently. It shows once, then the new count is saved.
+- If saving fails, the result is still shown with "Couldn't save this clip"
+  and the reason, and stays reachable from Home.
+
+Tests: `ClipLibraryTests`:
+- every golden clip is saved with corrections, re-read by a new store, and
+  reopened by a new session (as after a restart). The count, strokes, rate,
+  flags, history, kept and estimated ticks, review state and frames are
+  identical, with no tracking. An undo after reopening is saved too.
+- rename and delete last;
+- a changed count is shown;
+- a failed save still shows the result and leaves the video in place.
+
+Checked in the Simulator (SE): two clips tracked and listed with stills;
+reopened ben.MOV instantly; answered its flag (14 to 13); after restarting the
+app the list read "13 strokes · Reviewed"; renamed evan2.MOV, and the name
+lasted a restart; deleted it after the confirmation, and its folder was gone.
+
+Not done: reopening runs the engine on the main thread. That is fine for these
+clips; long clips are to be timed in phase 7.

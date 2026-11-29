@@ -10,6 +10,8 @@ struct ResultView: View {
     @State private var isShowingTracking = false
     @State private var tab = Tab.rate
     @State private var isFullScreen = false
+    @State private var isRenaming = false
+    @State private var newName = ""
     /// Compact height means an iPhone held sideways: the clip fills the screen.
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -68,6 +70,11 @@ struct ResultView: View {
         .sheet(isPresented: $isShowingGuide) {
             FilmingGuide {}
         }
+        .alert("Rename clip", isPresented: $isRenaming) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { session.rename(to: newName) }
+        }
     }
 
     /// The chart takes what is left of the screen once the pinned part and
@@ -83,6 +90,18 @@ struct ResultView: View {
     @ViewBuilder
     private func details(analysis: SwimSession.Analysis, strokes: StrokeSet, chartHeight: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            if let saveError = session.saveError {
+                Label(saveError, systemImage: "exclamationmark.icloud")
+                    .font(.footnote)
+                    .foregroundStyle(Color.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let notice = session.recountNotice {
+                Label(notice, systemImage: "arrow.triangle.2.circlepath")
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if strokes.strokeCount == 0 {
                 NoStrokesPanel(showGuide: { isShowingGuide = true })
             } else {
@@ -185,6 +204,14 @@ struct ResultView: View {
                     session.undoAllEdits()
                 } label: {
                     Label("Undo all corrections", systemImage: "arrow.uturn.backward")
+                }
+            }
+            if session.clipID != nil {
+                Button {
+                    newName = session.fileName
+                    isRenaming = true
+                } label: {
+                    Label("Rename", systemImage: "pencil")
                 }
             }
             Button {

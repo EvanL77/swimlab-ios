@@ -81,11 +81,30 @@ final class SwimSession {
     var overlayMode: OverlayMode = .off
     let playback = PlaybackController()
 
+    // MARK: Library
+    // Every tracked clip is saved when tracking finishes, and its corrections
+    // as they are made. Without a store (tests of the screen state) nothing
+    // is written.
+
+    let store: ClipStore?
+    /// The saved clip on screen.
+    private(set) var clipID: UUID?
+    /// Its name in the library, once saved; renaming changes this.
+    private(set) var clipName: String?
+    /// Why the clip could not be saved; the result is still shown.
+    private(set) var saveError: String?
+    /// Set when a reopened clip counts differently from when it was saved.
+    private(set) var recountNotice: String?
+
+    init(store: ClipStore? = nil) {
+        self.store = store
+    }
+
     @ObservationIgnored private var trackingTask: Task<Void, Never>?
     @ObservationIgnored private var workTask: Task<Analysis, Error>?
     @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
-    var fileName: String { video?.displayName ?? "" }
+    var fileName: String { clipName ?? video?.displayName ?? "" }
 
     /// The screen past Home that the current state calls for, if any.
     enum ClipScreen: Equatable {
@@ -102,7 +121,7 @@ final class SwimSession {
     var hasEdits: Bool { !history.isEmpty }
 
     /// How far review has got, for the count's caption and the review button.
-    enum ReviewStatus: Equatable {
+    enum ReviewStatus: Equatable, Codable {
         /// Nothing was doubtful and nothing was changed.
         case none
         case open(Int)
@@ -165,6 +184,10 @@ final class SwimSession {
     }
 
     private func resetForNewVideo() {
+        clipID = nil
+        clipName = nil
+        saveError = nil
+        recountNotice = nil
         errorMessage = nil
         trackingError = nil
         analysis = nil
@@ -234,7 +257,7 @@ final class SwimSession {
         guard video == tracked else { return }
         switch outcome {
         case .success(let found):
-            show(found, videoURL: tracked.url)
+            adopt(found, videoAt: tracked)
         case .failure(let error) where error is CancellationError:
             break
         case .failure(let error):
@@ -283,6 +306,107 @@ final class SwimSession {
         backgroundTask = .invalid
     }
 
+    // MARK: - Library
+
+    /// Shows a freshly tracked clip and saves it: a new clip moves its video
+    /// into the library; Track again on a saved clip replaces its landmarks.
+    /// If saving fails the result is still shown, with the reason.
+    func adopt(_ found: Analysis, videoAt tracked: PickedVideo) {
+        var videoURL = tracked.url
+        if let store {
+            do {
+                if let clipID {
+                    try store.replaceLandmarks(of: clipID, with: found.extraction)
+                } else {
+                    let meta = try store.create(videoAt: tracked.url, name: tracked.displayName, extraction: found.extraction)
+                    clipID = meta.id
+                    clipName = meta.name
+                    videoURL = store.videoURL(for: meta)
+                    video = PickedVideo(url: videoURL, displayName: meta.name)
+                }
+                saveError = nil
+            } catch {
+                saveError = "Couldn't save this clip. \(error.localizedDescription)"
+            }
+        }
+        recountNotice = nil
+        show(found, videoURL: videoURL)
+        persist()
+    }
+
+    /// Reopens a saved clip without tracking: the engine runs again on the
+    /// saved landmarks, and the saved corrections are applied on top.
+    func open(_ id: UUID) {
+        guard let store, !isTracking else { return }
+        // Already on screen: nothing to load.
+        if clipID == id, analysis != nil { return }
+        do {
+            let loaded = try store.load(id)
+            let base = try StrokeAnalysisEngine().analyze(frames: loaded.extraction.frames, fps: loaded.extraction.fps)
+            resetForNewVideo()
+            video?.deleteCopy()
+            video = PickedVideo(url: loaded.videoURL, displayName: loaded.meta.name)
+            canAnalyze = true
+            clipID = id
+            clipName = loaded.meta.name
+            show(Analysis(extraction: loaded.extraction, base: base), videoURL: loaded.videoURL)
+            history = loaded.history
+            nextCorrectionID = (loaded.history.map(\.id).max() ?? -1) + 1
+            applyEdits()
+            let count = strokes?.strokeCount ?? 0
+            if count != loaded.meta.savedCount {
+                recountNotice = loaded.meta.engineVersion == ClipStore.engineVersion
+                    ? "Recounted: \(loaded.meta.savedCount) when saved, \(count) now."
+                    : "Recounted with a newer version: \(loaded.meta.savedCount) when saved, \(count) now."
+                persist()
+            }
+        } catch {
+            errorMessage = "Couldn't open “\(store.clips.first { $0.id == id }?.name ?? "that clip")”. \(error.localizedDescription)"
+        }
+    }
+
+    func rename(to name: String) {
+        guard let store, let clipID else { return }
+        do {
+            try store.rename(clipID, to: name)
+            clipName = store.clips.first { $0.id == clipID }?.name ?? clipName
+        } catch {
+            saveError = "Couldn't rename this clip. \(error.localizedDescription)"
+        }
+    }
+
+    /// Deletes a saved clip; if it is the one open, the screen closes first.
+    func deleteClip(_ id: UUID) throws {
+        guard let store else { return }
+        if clipID == id { closeClip() }
+        try store.delete(id)
+    }
+
+    /// Leaves the clip on screen, back to Home.
+    func closeClip() {
+        cancelTracking()
+        if reviewing { closeReview() }
+        resetForNewVideo()
+        video?.deleteCopy()
+        video = nil
+    }
+
+    /// Saves the corrections and the figures the library list shows.
+    private func persist() {
+        guard let store, let clipID, let strokes else { return }
+        do {
+            try store.saveEdits(
+                of: clipID,
+                history: history,
+                count: strokes.strokeCount,
+                averageRateSpm: strokes.rateSpm,
+                review: reviewStatus
+            )
+        } catch {
+            saveError = "Couldn't save your corrections. \(error.localizedDescription)"
+        }
+    }
+
     // MARK: - Corrections
 
     private func resetEdits() {
@@ -311,12 +435,14 @@ final class SwimSession {
         history.append(Correction(id: nextCorrectionID, action: action, atMS: atMS, fromReview: fromReview))
         nextCorrectionID += 1
         applyEdits()
+        persist()
     }
 
     /// Takes one correction back, whatever came after it.
     func undo(_ correction: Correction) {
         history.removeAll { $0.id == correction.id }
         applyEdits()
+        persist()
         if reviewing { loopCurrentFlag() }
     }
 
@@ -324,6 +450,7 @@ final class SwimSession {
         history = []
         reviewIndex = 0
         applyEdits()
+        persist()
     }
 
     /// The counted stroke nearest the playhead, if one is close enough to mean it.

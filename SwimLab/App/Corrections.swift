@@ -5,8 +5,8 @@ import Foundation
 /// added or removed by hand. The session keeps them in order; the strokes on
 /// screen are always the engine's `StrokeEdits` applied to what the history
 /// adds up to, so undoing any one entry is just leaving it out.
-struct Correction: Identifiable, Equatable {
-    enum Action: Equatable {
+struct Correction: Identifiable, Equatable, Codable {
+    enum Action: Equatable, Codable {
         /// Strokes added: a gap answered "missed", or one added by hand.
         case add([Double])
         /// Strokes taken out: a doubtful stroke answered "not a stroke", or

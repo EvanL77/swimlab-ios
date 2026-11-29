@@ -29,7 +29,10 @@ struct PickedVideo: Transferable, Equatable {
         return PickedVideo(url: copyURL, displayName: sourceURL.lastPathComponent)
     }
 
+    /// Deletes the temporary copy. A video already moved into the clip
+    /// library is not a copy and is left alone.
     func deleteCopy() {
+        guard url.standardizedFileURL.path.hasPrefix(Self.copyFolder.standardizedFileURL.path) else { return }
         try? FileManager.default.removeItem(at: url)
     }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct SwimLabApp: App {
-    @State private var session = SwimSession()
+    @State private var session = SwimSession(store: ClipStore())
 
     init() {
         PickedVideo.clearLeftovers()

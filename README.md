@@ -12,6 +12,8 @@ SwimLab/                 the app (SwiftUI, iOS 17)
   App/                   SwimLabApp, SwimSession (all screen state), Home, Tracking and
                          Result screens, theme, copy
   Extraction/            MediaPipe pose extraction, browser-matching frame converter
+  Library/               ClipStore: saved clips in Application Support/Clips, one
+                         folder each (video, landmarks.json, edits.json, meta.json)
   Player/  Review/  Charts/  Guide/  Export/
 Packages/AnalysisEngine  the counting engine and its tests
 Tools/                   clip runner, landmark comparison, Swift port of evaluate.mjs
