@@ -26,38 +26,6 @@ enum Radius {
     static let inset: CGFloat = 8
 }
 
-/// The web `.button`: 44 points tall, control fill, hairline border. The
-/// primary variant is the aqua call to action.
-struct ControlButtonStyle: ButtonStyle {
-    var primary = false
-    /// A square 44-point icon button (`.button.step`).
-    var square = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(primary ? Color.onAccent : Color.text)
-            .padding(.horizontal, square ? 0 : 16)
-            .frame(minWidth: 44, minHeight: 44)
-            .background(primary ? Color.accent : Color.control, in: RoundedRectangle(cornerRadius: Radius.control))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.control)
-                    .strokeBorder(primary ? Color.accent : Color.controlLine, lineWidth: 1)
-            }
-            .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-            .contentShape(RoundedRectangle(cornerRadius: Radius.control))
-    }
-}
-
-extension ButtonStyle where Self == ControlButtonStyle {
-    static var control: ControlButtonStyle { ControlButtonStyle() }
-    static var primaryControl: ControlButtonStyle { ControlButtonStyle(primary: true) }
-    static var iconControl: ControlButtonStyle { ControlButtonStyle(square: true) }
-}
-
 /// The web `.panel`.
 struct Panel<Content: View>: View {
     @ViewBuilder var content: Content

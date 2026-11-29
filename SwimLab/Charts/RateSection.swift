@@ -39,7 +39,7 @@ struct RateSection: View {
                 // Compact by design; VoiceOver reads each figure in full.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
-            if let note = Copy.rateNote(strokes: strokes, base: analysis.base) {
+            if let note = Copy.rateNote(strokes: strokes) {
                 Text(note)
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)

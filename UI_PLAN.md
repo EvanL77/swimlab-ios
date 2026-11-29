@@ -1,6 +1,6 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
-Status: revision 2, approved 2026-11-27. Phases 0 to 4 built; see
+Status: revision 2, approved 2026-11-27. Phases 0 to 5 built; see
 section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
 extraction and `SwimSession`'s counting logic stay as they are.
@@ -516,3 +516,36 @@ Not checked in the Simulator: a gap answer and moving between several spots
 (ben.MOV has one flag; both paths are covered by the tests), and haptics.
 Adding a stroke right after another opens a new "close together" flag. That
 is the engine's flag rule working as designed.
+
+**Phase 5 (2026-11-28).** `FullScreenPlayer`: turning the phone sideways
+turns the result screen into the clip filling the screen. A button at the
+end of the control row does the same in portrait (as a full-screen cover,
+left by the same button).
+- Controls sit on a translucent bar. A tap shows or hides them, and they fade
+  3 s after the last touch while playing. A sideways swipe still steps frames
+  (`FrameJog`, now shared with the inline video).
+- The HUD (`LiveHUD`) is a small pill top-left with the live rate and count.
+  Its toggle is remembered in `@AppStorage("showsHUD")`: hidden, it stayed
+  hidden after relaunching the app.
+
+Native controls: the custom `ControlButtonStyle` is gone. Review answers, the
+Strokes tab's add and remove, and the filming guide use `.bordered` /
+`.borderedProminent`.
+
+Copy pass:
+- The note under the result now only says how the count was made
+  (`Copy.countNote`); the tracking and rhythm warnings live in the line above
+  the tabs and the tracking dot, no longer repeated below.
+- The rate tab's note is one line about arm cycles.
+
+Tracking sheet: the wrist chart's stroke labels no longer overlap. Flagged
+strokes are labelled first, and the rest only where they fit.
+
+VoiceOver: the live block and the HUD read the same summary
+(`LiveFigures.spokenSummary`), count first, then rate in words, and the live
+block is marked as updating frequently. `voiceOverReadsCountAndRate` checks
+it for every clip before, during and after the swim.
+
+Not done: review as a side panel in landscape (the review button is in the
+portrait screen, so review happens in portrait for now). Not checked: the
+landscape player at the largest text sizes, and on a device.

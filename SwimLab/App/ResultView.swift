@@ -9,6 +9,9 @@ struct ResultView: View {
     @State private var isShowingGuide = false
     @State private var isShowingTracking = false
     @State private var tab = Tab.rate
+    @State private var isFullScreen = false
+    /// Compact height means an iPhone held sideways: the clip fills the screen.
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     enum Tab: Hashable { case rate, strokes }
 
@@ -20,11 +23,13 @@ struct ResultView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if let analysis = session.analysis, let strokes = session.strokes {
+            if let analysis = session.analysis, let strokes = session.strokes, verticalSizeClass == .compact {
+                FullScreenPlayer(analysis: analysis, strokes: strokes)
+            } else if let analysis = session.analysis, let strokes = session.strokes {
                 let size = geometry.size
                 VStack(spacing: 0) {
                     VideoStage(analysis: analysis, maxHeight: size.height * Self.maxVideoShare)
-                    PlayerControls(strokes: strokes)
+                    PlayerControls(strokes: strokes, fullScreen: { isFullScreen = true })
                     if strokes.strokeCount > 0 {
                         LiveMetricsView(strokes: strokes, playback: session.playback, review: session.reviewStatus)
                     }
@@ -41,6 +46,10 @@ struct ResultView: View {
                 }
                 .sheet(isPresented: reviewBinding) {
                     ReviewSheet()
+                }
+                .fullScreenCover(isPresented: $isFullScreen) {
+                    FullScreenPlayer(analysis: analysis, strokes: strokes) { isFullScreen = false }
+                        .environment(session)
                 }
             }
         }
@@ -112,8 +121,7 @@ struct ResultView: View {
                     StrokeList(strokes: strokes)
                 }
 
-                let note = Copy.swimNote(strokes: strokes, base: analysis.base)
-                Text(note.text)
+                Text(Copy.countNote(strokes: strokes))
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

@@ -148,9 +148,11 @@ struct ReviewSheet: View {
             Text(text)
                 .font(.body.weight(.medium))
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.control)
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .tint(Color.text)
     }
 
     private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {

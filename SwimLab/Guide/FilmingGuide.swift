@@ -69,7 +69,9 @@ struct FilmingGuide: View {
                 } label: {
                     Text("Got it").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.primaryControl)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .foregroundStyle(Color.onAccent)
             }
             .padding(24)
         }

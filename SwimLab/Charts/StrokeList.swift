@@ -56,7 +56,8 @@ struct StrokeList: View {
             }
             .labelStyle(.titleAndIcon)
             .font(.subheadline.weight(.medium).monospacedDigit())
-            .buttonStyle(.control)
+            .buttonStyle(.bordered)
+            .controlSize(.large)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         }

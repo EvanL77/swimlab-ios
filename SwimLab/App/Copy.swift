@@ -1,12 +1,13 @@
 import AnalysisEngine
 import Foundation
 
-/// Notes and warnings, in the web app's wording and under its conditions
+/// Notes and warnings, worded as on the web app and shown under its conditions
 /// (`showStrokes`, `showRate` and `showReport` in swimlab-web index.html).
 enum Copy {
-    /// The note under the player. Strokes inside tracking gaps are never
-    /// seen, so patchy tracking means a likely undercount.
-    static func swimNote(strokes: StrokeSet, base: StrokeAnalysisResult) -> (text: String, warn: Bool) {
+    /// The line under the result saying how the count was made. Warnings
+    /// about tracking and rhythm are not repeated here: the line above the
+    /// tabs and the tracking dot carry them.
+    static func countNote(strokes: StrokeSet) -> String {
         // Counting convention: every hand entry is one stroke, both arms.
         var notes = ["Each hand entry counts as one stroke."]
         if strokes.edited {
@@ -14,28 +15,12 @@ enum Copy {
         } else if strokes.cycleRegime {
             notes.append("Only one arm was tracked cleanly, so each full arm cycle counts as 2 strokes.")
         }
-        if !base.tracking.ok {
-            notes.append("Tracking was patchy, so strokes may be missing from this count.")
-        }
-        if !base.periodic {
-            notes.append("The wrist rhythm is weak, so this count is unreliable.")
-        } else if strokes.events.count < 3 {
-            notes.append("Too few strokes in the active window to measure a rate.")
-        }
-        let warn = base.isWarned(for: strokes)
-        if warn { notes.append("A steady side view with the swimmer large in frame works best.") }
-        return (notes.joined(separator: " "), warn)
+        return notes.joined(separator: " ")
     }
 
-    static func rateNote(strokes: StrokeSet, base: StrokeAnalysisResult) -> String? {
-        var notes: [String] = []
-        if strokes.cycleRegime, !strokes.edited {
-            notes.append("Only one arm was tracked cleanly, so each point is a full arm cycle.")
-        }
-        if !base.tracking.ok {
-            notes.append("Tracking was patchy, so strokes missed in the gaps leave breaks in the line.")
-        }
-        return notes.isEmpty ? nil : notes.joined(separator: " ")
+    static func rateNote(strokes: StrokeSet) -> String? {
+        guard strokes.cycleRegime, !strokes.edited else { return nil }
+        return "Each point on the chart is a full arm cycle."
     }
 
     /// Which of the tracking gate's checks failed, if any.

@@ -97,6 +97,25 @@ import Testing
         #expect((quality == .good) == !base.isWarned(), "\(testCase.golden)")
         #expect((quality == .poor) == !base.tracking.ok, "\(testCase.golden)")
     }
+
+    /// Phase 5: VoiceOver reads the count and the rate first, in words, at
+    /// every point of the swim.
+    @Test(arguments: cases)
+    func voiceOverReadsCountAndRate(_ testCase: GoldenCase) throws {
+        let session = SwimSession()
+        session.show(try testCase.load().analysis, videoURL: nil)
+        let strokes = try #require(session.strokes)
+        for timeMS in [0, strokes.strokeTimesMS[strokes.strokeTimesMS.count / 2] + 1, strokes.activeEndMS + 1] {
+            let figures = LiveFigures.at(timeMS: timeMS, strokes: strokes)
+            let spoken = figures.spokenSummary(review: session.reviewStatus)
+            #expect(spoken.hasPrefix("\(figures.strokeCount) of \(strokes.strokeCount) strokes"), "\(testCase.golden): \(spoken)")
+            if let rate = figures.rateSpm {
+                #expect(spoken.contains("\(Format.fixed(rate, 0)) strokes per minute"), "\(testCase.golden): \(spoken)")
+            } else {
+                #expect(spoken.contains("no stroke rate yet"), "\(testCase.golden): \(spoken)")
+            }
+        }
+    }
 }
 
 /// SplitMix64: a small repeatable generator for test inputs.

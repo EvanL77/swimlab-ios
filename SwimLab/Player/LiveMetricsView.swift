@@ -104,7 +104,8 @@ private struct LiveMetricsContent: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Live figures")
-        .accessibilityValue(summary)
+        .accessibilityValue(figures.spokenSummary(review: review))
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     private func primary(label: String, trailing: Bool = false, @ViewBuilder value: () -> some View) -> some View {
@@ -145,20 +146,5 @@ private struct LiveMetricsContent: View {
             .font(.footnote)
             .foregroundStyle(Color.muted)
             .padding(.horizontal, 6)
-    }
-
-    private var summary: String {
-        var parts = ["\(figures.strokeCount) of \(figures.totalStrokes) strokes"]
-        switch review {
-        case .none: break
-        case .open(let count): parts.append("\(count) unchecked")
-        case .reviewed: parts.append("reviewed")
-        }
-        if let rate = figures.rateSpm { parts.append("\(Format.fixed(rate, 0)) strokes per minute") }
-        if let average = figures.averageRateSpm { parts.append("average \(Format.fixed(average, 0))") }
-        if let last = figures.lastIntervalS { parts.append("last stroke \(Format.fixed(last, 2)) seconds") }
-        parts.append("swim time \(Format.clock(figures.swimTimeS, rounded: figures.phase == .final))")
-        if figures.phase == .final { parts.append("final") }
-        return parts.joined(separator: ", ")
     }
 }

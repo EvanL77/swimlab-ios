@@ -220,7 +220,11 @@ private struct StrokeLabels: View {
             if let anchor = proxy.plotFrame {
                 let plot = geometry[anchor]
                 Canvas { context, size in
-                    for tick in ticks {
+                    // Flagged strokes are labelled first; any other label
+                    // that would touch one already placed is left out.
+                    var placed: [ClosedRange<CGFloat>] = []
+                    let ordered = ticks.filter(\.flagged) + ticks.filter { !$0.flagged }
+                    for tick in ordered {
                         guard let x = proxy.position(forX: tick.tMS) else { continue }
                         let text = context.resolve(
                             Text(tick.label)
@@ -229,7 +233,10 @@ private struct StrokeLabels: View {
                         )
                         let half = text.measure(in: size).width / 2
                         let center = min(max(plot.minX + x, half), size.width - half)
+                        let span = (center - half - 3)...(center + half + 3)
+                        guard !placed.contains(where: { $0.overlaps(span) }) else { continue }
                         context.draw(text, at: CGPoint(x: center, y: 10), anchor: .center)
+                        placed.append(span)
                     }
                 }
                 .allowsHitTesting(false)

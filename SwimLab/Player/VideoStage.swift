@@ -30,12 +30,6 @@ struct VideoStage: View {
         .accessibilityLabel("Video with swimming overlay")
     }
 
-    /// Where a horizontal swipe on the video started, in clip seconds.
-    @State private var jogStartS: Double?
-
-    /// Points of swipe per tracked frame when jogging.
-    private static let pointsPerFrame: CGFloat = 8
-
     private var videoBox: some View {
         let playback = session.playback
         return ZStack {
@@ -48,19 +42,34 @@ struct VideoStage: View {
         // Tap plays and pauses; a sideways swipe jogs frame by frame, like a
         // scrub wheel. Nothing is drawn over the swimmer.
         .onTapGesture { playback.togglePlay() }
-        .gesture(
+        .modifier(FrameJog(playback: playback))
+        .accessibilityAction(named: "Play or pause") { playback.togglePlay() }
+    }
+}
+
+/// A sideways swipe on the video steps through it frame by frame, like a
+/// scrub wheel: one tracked frame per 8 points.
+struct FrameJog: ViewModifier {
+    let playback: PlaybackController
+
+    /// Where the swipe started, in clip seconds.
+    @State private var startS: Double?
+
+    private static let pointsPerFrame: CGFloat = 8
+
+    func body(content: Content) -> some View {
+        content.gesture(
             DragGesture(minimumDistance: 12)
                 .onChanged { value in
-                    guard abs(value.translation.width) > abs(value.translation.height) || jogStartS != nil else { return }
-                    if jogStartS == nil {
+                    guard abs(value.translation.width) > abs(value.translation.height) || startS != nil else { return }
+                    if startS == nil {
                         playback.pause()
-                        jogStartS = playback.timeS
+                        startS = playback.timeS
                     }
                     let frames = (value.translation.width / Self.pointsPerFrame).rounded()
-                    playback.scrub(to: (jogStartS ?? 0) + Double(frames) * PlayerControls.frameStepS)
+                    playback.scrub(to: (startS ?? 0) + Double(frames) * PlayerControls.frameStepS)
                 }
-                .onEnded { _ in jogStartS = nil }
+                .onEnded { _ in startS = nil }
         )
-        .accessibilityAction(named: "Play or pause") { playback.togglePlay() }
     }
 }

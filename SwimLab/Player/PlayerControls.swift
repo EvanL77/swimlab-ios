@@ -7,6 +7,12 @@ import SwiftUI
 struct PlayerControls: View {
     @Environment(SwimSession.self) private var session
     let strokes: StrokeSet
+    /// Drawn over the video in the full-screen player: no fill or rule of
+    /// its own, as the player puts a material behind it.
+    var onVideo = false
+    /// Enters or leaves full screen; no button when nil.
+    var fullScreen: (() -> Void)?
+    var isFullScreen = false
 
     static let frameStepS = 1.0 / MediaPipePoseExtractor.sampleFPS
 
@@ -66,6 +72,15 @@ struct PlayerControls: View {
                 .accessibilityLabel("Playback speed")
                 .accessibilityValue(Self.speedLabel(playback.speed))
                 .accessibilityHint("Changes between normal, half and quarter speed")
+
+                if let fullScreen {
+                    Button(action: fullScreen) {
+                        Image(systemName: isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(isFullScreen ? "Exit full screen" : "Full screen")
+                }
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.text)
@@ -78,9 +93,11 @@ struct PlayerControls: View {
                 .padding(.horizontal, 4)
         }
         .padding(.bottom, 8)
-        .background(Color.bg)
+        .background(onVideo ? Color.clear : Color.bg)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.line).frame(height: 1)
+            if !onVideo {
+                Rectangle().fill(Color.line).frame(height: 1)
+            }
         }
     }
 

@@ -85,6 +85,25 @@ struct LiveFigures: Equatable {
     }
 }
 
+extension LiveFigures {
+    /// What VoiceOver reads for the live figures: the count and rate first,
+    /// in words, then the rest.
+    func spokenSummary(review: SwimSession.ReviewStatus) -> String {
+        var parts = ["\(strokeCount) of \(totalStrokes) strokes"]
+        switch review {
+        case .none: break
+        case .open(let count): parts.append("\(count) unchecked")
+        case .reviewed: parts.append("reviewed")
+        }
+        parts.append(rateSpm.map { "\(Format.fixed($0, 0)) strokes per minute" } ?? "no stroke rate yet")
+        if let averageRateSpm { parts.append("average \(Format.fixed(averageRateSpm, 0))") }
+        if let lastIntervalS { parts.append("last stroke \(Format.fixed(lastIntervalS, 2)) seconds") }
+        parts.append("swim time \(Format.clock(swimTimeS, rounded: phase == .final))")
+        if phase == .final { parts.append("final") }
+        return parts.joined(separator: ", ")
+    }
+}
+
 /// How far to trust the tracking behind a count, for the dot in the navigation
 /// bar. Decided by the engine's tracking gate and rhythm check only, never by
 /// the swimmer's corrections.
