@@ -1,6 +1,6 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
-Status: revision 2, approved 2026-11-27. Phases 0 to 3 built; see
+Status: revision 2, approved 2026-11-27. Phases 0 to 4 built; see
 section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
 extraction and `SwimSession`'s counting logic stay as they are.
@@ -466,3 +466,53 @@ Choices and leftovers:
   sheet; its polish (crowded stroke labels on the wrist chart) is phase 5.
 - Not measured: dropped frames in Instruments, and haptics. Both need the
   device pass.
+
+**Phase 4 (2026-11-28).** Corrections are an ordered history
+(`Correction`, `SwimSession.history`): each review answer and each manual add
+or remove is one entry, and the added, removed and dismissed lists the engine
+and the flag filter take are added up from it (`Correction.totals`). Undoing
+one entry leaves it out and re-derives; ⋯ › Undo all clears the history. The
+old edit mode is gone: only opening review or the explicit add and remove
+buttons change the count.
+
+Review is a short sheet (`ReviewSheet`) opened from the "N to check" button
+beside the tabs. It goes to the first spot, loops it at 0.25x with the arms
+drawn (`PlaybackController.loop`), and offers two statement answers ("There
+are two" / "It's only one", "It's a stroke" / "It's not a stroke", "One was
+missed" / "None were missed"). An answer applies at once and the next spot
+starts looping; ‹ › and Skip move between spots. Scrubbing, stepping or
+tapping the video stops the loop and leaves the sheet; Replay restarts it.
+With everything answered, the sheet lists the corrections, each with Undo.
+Closing review puts the speed and overlay back. The button turns into
+"Reviewed", and the count's caption reads "Strokes · 1 unchecked" or
+"Strokes · reviewed". Strokes kept after review draw as a bright tick with a
+dot and read "Kept" in the list. The Strokes tab has "Add at 0:07.9" and
+"Remove 0:08.2" at the playhead, and the corrections with Undo under the
+list. Estimated strokes now come from the original analysis, because the
+engine's corrected set no longer marks them and they turned into plain ticks
+after the first correction.
+
+Tests: `CorrectionHistoryTests`:
+- undoing the latest correction, again and again, restores each earlier
+  screen exactly (strokes, rate series, flags, tick sources, review status);
+- undoing any single correction equals the engine's result for the history
+  without it;
+- the review status follows the answers;
+- the totals arithmetic.
+
+The review regression test now opens review directly. The "viewing mode"
+test became "answering without review open changes nothing".
+
+Checked in the Simulator (SE, Pro Max):
+- the spot loops at 0.25x;
+- "It's only one" makes 12 strokes 11, and Undo restores them;
+- "There are two" draws the kept tick;
+- Done restores 1x and overlay Off;
+- add and undo on the Strokes tab work;
+- on the SE the sheet leaves the video, timeline and live figures visible;
+- scrubbing stops the loop.
+
+Not checked in the Simulator: a gap answer and moving between several spots
+(ben.MOV has one flag; both paths are covered by the tests), and haptics.
+Adding a stroke right after another opens a new "close together" flag. That
+is the engine's flag rule working as designed.

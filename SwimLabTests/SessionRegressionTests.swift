@@ -110,8 +110,7 @@ import Testing
         let initialFlags = session.flags.map(\.id)
         #expect(!initialFlags.isEmpty, "\(name) has flags")
 
-        session.toggleEditMode()
-        session.startReview()
+        session.openReview()
         var added: [Double] = []
         var removed: [Double] = []
         var answered = 0
@@ -140,19 +139,18 @@ import Testing
         #expect(!session.hasEdits, "\(name) no edits after undo all")
     }
 
-    /// With review off (viewing mode), answering does nothing: a fresh result
-    /// cannot change its count by accident.
-    @Test func viewingModeCannotChangeTheCount() throws {
+    /// Without review open, answering does nothing: a result cannot change
+    /// its count by accident. Only opening review, or the explicit add and
+    /// remove buttons, change it.
+    @Test func answeringWithoutReviewCannotChangeTheCount() throws {
         let testCase = try #require(Self.cases.first { $0.hasFlags })
         let loaded = try testCase.load()
         let session = SwimSession()
         session.show(loaded.analysis, videoURL: nil)
-        session.startReview()
         #expect(session.currentFlag == nil)
         session.answerFlag(yes: false)
         session.answerFlag(yes: true)
-        session.addStrokeAtPlayhead()
-        session.removeStrokeAtPlayhead()
+        session.skipFlag()
         #expect(session.strokes == loaded.analysis.base.strokes)
         #expect(!session.hasEdits)
     }

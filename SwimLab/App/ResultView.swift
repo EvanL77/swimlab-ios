@@ -26,7 +26,7 @@ struct ResultView: View {
                     VideoStage(analysis: analysis, maxHeight: size.height * Self.maxVideoShare)
                     PlayerControls(strokes: strokes)
                     if strokes.strokeCount > 0 {
-                        LiveMetricsView(strokes: strokes, playback: session.playback)
+                        LiveMetricsView(strokes: strokes, playback: session.playback, review: session.reviewStatus)
                     }
                     ScrollView {
                         details(analysis: analysis, strokes: strokes, chartHeight: chartHeight(analysis: analysis, size: size))
@@ -38,6 +38,9 @@ struct ResultView: View {
                 }
                 .sheet(isPresented: $isShowingTracking) {
                     TrackingDetailsSheet(analysis: analysis, strokes: strokes)
+                }
+                .sheet(isPresented: reviewBinding) {
+                    ReviewSheet()
                 }
             }
         }
@@ -81,11 +84,18 @@ struct ResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Picker("Show", selection: $tab) {
-                    Text("Stroke rate").tag(Tab.rate)
-                    Text("Strokes").tag(Tab.strokes)
+                // The way into review sits beside the tabs, so it costs the
+                // chart no height.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        tabPicker
+                        ReviewButton()
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        tabPicker
+                        ReviewButton()
+                    }
                 }
-                .pickerStyle(.segmented)
 
                 switch tab {
                 case .rate:
@@ -102,9 +112,6 @@ struct ResultView: View {
                     StrokeList(strokes: strokes)
                 }
 
-                ReviewBar(strokes: strokes)
-                    .padding(.top, 4)
-
                 let note = Copy.swimNote(strokes: strokes, base: analysis.base)
                 Text(note.text)
                     .font(.footnote)
@@ -115,6 +122,23 @@ struct ResultView: View {
     }
 
     // MARK: - Toolbar
+
+    private var tabPicker: some View {
+        Picker("Show", selection: $tab) {
+            Text("Stroke rate").tag(Tab.rate)
+            Text("Strokes").tag(Tab.strokes)
+        }
+        .pickerStyle(.segmented)
+        .frame(minWidth: 200)
+    }
+
+    /// The review sheet is open exactly while the session is reviewing.
+    private var reviewBinding: Binding<Bool> {
+        Binding(
+            get: { session.reviewing },
+            set: { if !$0, session.reviewing { session.closeReview() } }
+        )
+    }
 
     private func qualityDot(_ quality: TrackingQuality) -> some View {
         Button {

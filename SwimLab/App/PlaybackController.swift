@@ -16,8 +16,10 @@ final class PlaybackController {
     @ObservationIgnored let player = AVPlayer()
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
-    /// A Replay in progress pauses the video here.
-    @ObservationIgnored private var replayStopS: Double?
+    /// A stretch playing over and over, for review.
+    @ObservationIgnored private var loopRange: ClosedRange<Double>?
+    /// Whether review's loop is running; any touch on the player stops it.
+    private(set) var isLooping = false
     /// While a seek is in flight the player still reports the old time; the
     /// target is what the screen should show.
     @ObservationIgnored private var seekTargetS: Double?
@@ -35,9 +37,10 @@ final class PlaybackController {
             queue: .main
         ) { [weak self] time in
             MainActor.assumeIsolated {
-                guard let self, let stop = self.replayStopS, time.seconds >= stop else { return }
-                self.replayStopS = nil
-                self.pause()
+                guard let self else { return }
+                if let loop = self.loopRange, self.isPlaying, time.seconds >= loop.upperBound {
+                    self.seek(to: loop.lowerBound)
+                }
             }
         }
     }
@@ -50,8 +53,8 @@ final class PlaybackController {
     }
 
     func load(url: URL, durationS: Double) {
+        stopLoop()
         pause()
-        replayStopS = nil
         seekTargetS = nil
         self.durationS = durationS
         let item = AVPlayerItem(url: url)
@@ -138,7 +141,7 @@ final class PlaybackController {
     }
 
     func togglePlay() {
-        replayStopS = nil
+        stopLoop()
         isPlaying ? pause() : play()
     }
 
@@ -172,23 +175,33 @@ final class PlaybackController {
 
     /// Pauses and moves by an offset: a frame step or a keyboard nudge.
     func step(by seconds: Double) {
-        replayStopS = nil
+        stopLoop()
         pause()
         seek(to: timeS + seconds)
     }
 
     /// Pauses and jumps, for scrubbing and for showing a flagged spot.
     func scrub(to seconds: Double) {
-        replayStopS = nil
+        stopLoop()
         pause()
         seek(to: seconds)
     }
 
-    /// Plays a stretch and stops at its end.
-    func replay(from startS: Double, to stopS: Double) {
-        seek(to: max(0, startS))
-        replayStopS = min(durationS, stopS)
+    /// Plays a stretch over and over at the current speed until something
+    /// else moves the video. The end stays short of the clip's end, where the
+    /// player would stop.
+    func loop(from startS: Double, to endS: Double) {
+        let start = min(max(0, startS), max(0, durationS - 0.1))
+        let end = min(max(start + 0.2, endS), max(start, durationS - 0.05))
+        loopRange = start...end
+        isLooping = true
+        seek(to: start)
         player.play()
         isPlaying = true
+    }
+
+    func stopLoop() {
+        loopRange = nil
+        if isLooping { isLooping = false }
     }
 }

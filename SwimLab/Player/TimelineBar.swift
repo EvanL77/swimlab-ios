@@ -11,10 +11,13 @@ import SwiftUI
 ///   was tracked; its time is a midpoint, not a seen hand entry
 /// - added: an aqua tick, added by the swimmer
 /// - doubtful: amber, waiting for a check (gaps are an amber band)
+/// - kept: a bright tick with a dot on top, checked in review and kept
 struct TimelineBar: View {
     let strokes: StrokeSet
     let flags: [StrokeFlag]
     let addedMS: [Double]
+    var keptMS: [Double] = []
+    var estimatedMS: [Double] = []
     let playback: PlaybackController
 
     /// Strokes before the playhead while scrubbing; a change is a crossing.
@@ -78,7 +81,7 @@ struct TimelineBar: View {
             }
         }
 
-        let kinds = StrokeSource.byTime(strokes: strokes, flags: flags, addedMS: addedMS)
+        let kinds = StrokeSource.byTime(estimatedMS: estimatedMS, flags: flags, addedMS: addedMS, keptMS: keptMS)
         for time in strokes.strokeTimesMS {
             let kind = kinds[time] ?? .auto
             let rect = CGRect(x: x(time) - 1.5, y: height * 0.22, width: 3, height: height * 0.56)
@@ -92,6 +95,11 @@ struct TimelineBar: View {
                 context.fill(tick, with: .color(.accent))
             case .doubtful:
                 context.fill(tick, with: .color(.warn))
+            case .kept:
+                // Brighter than a plain tick, with a dot on top: looked at
+                // in review and kept.
+                context.fill(tick, with: .color(.text))
+                context.fill(Path(ellipseIn: CGRect(x: x(time) - 2.5, y: rect.minY - 7, width: 5, height: 5)), with: .color(.text))
             }
         }
 
@@ -115,6 +123,8 @@ enum StrokeSource {
     case added
     /// Waiting for a check.
     case doubtful
+    /// Looked at in review and kept as counted.
+    case kept
 
     var label: String {
         switch self {
@@ -122,17 +132,15 @@ enum StrokeSource {
         case .estimated: "Estimated"
         case .added: "Added"
         case .doubtful: "To check"
+        case .kept: "Kept"
         }
     }
 
     /// Each stroke time that is not plainly counted, with its source.
-    static func byTime(strokes: StrokeSet, flags: [StrokeFlag], addedMS: [Double]) -> [Double: StrokeSource] {
+    static func byTime(estimatedMS: [Double], flags: [StrokeFlag], addedMS: [Double], keptMS: [Double]) -> [Double: StrokeSource] {
         var kinds: [Double: StrokeSource] = [:]
-        for event in strokes.events where event.contribution == 2 {
-            for time in event.strokeTimesMS where time != event.tMS {
-                kinds[time] = .estimated
-            }
-        }
+        for time in estimatedMS { kinds[time] = .estimated }
+        for time in keptMS { kinds[time] = .kept }
         for time in addedMS { kinds[time] = .added }
         for flag in flags where flag.kind != .gap {
             for time in flag.removeMS { kinds[time] = .doubtful }

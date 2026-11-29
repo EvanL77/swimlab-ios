@@ -74,7 +74,7 @@ struct PlayerControls: View {
             // crowd and wrap, so it stops growing (VoiceOver labels still read).
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
 
-            TimelineBar(strokes: strokes, flags: session.flags, addedMS: session.addedMS, playback: playback)
+            TimelineBar(strokes: strokes, flags: session.flags, addedMS: session.addedMS, keptMS: session.keptMS, estimatedMS: session.estimatedMS, playback: playback)
                 .padding(.horizontal, 4)
         }
         .padding(.bottom, 8)

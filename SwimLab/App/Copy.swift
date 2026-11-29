@@ -60,32 +60,35 @@ enum Copy {
             + "Wrist figures are the share of pose frames where that wrist, and the torso it is measured against, were clear enough to use."
     }
 
-    // The review questions, one per kind of doubtful spot.
+    // Review. Each doubtful spot is described in a line, and the answers are
+    // statements about what the swimmer did, not edit commands.
 
     static func question(_ flag: StrokeFlag) -> String {
         switch flag.kind {
         case .gap:
-            "Long gap between strokes. \(flag.missing == 1 ? "Is a stroke" : "Are \(flag.missing) strokes") missing here?"
+            "A long gap between strokes. Tracking may have missed \(flag.missing == 1 ? "one" : "some")."
         case .weak:
-            "This stroke was faint in the tracking. Is it a real stroke?"
+            "This stroke was faint in the tracking."
         case .short:
-            "Two strokes very close together. Are there really two?"
+            "Two strokes very close together."
         }
     }
 
+    /// The answer that changes the count for a gap, and keeps it for the
+    /// other kinds.
     static func yes(_ flag: StrokeFlag) -> String {
         switch flag.kind {
-        case .gap: flag.missing == 1 ? "Add a stroke" : "Add \(flag.missing) strokes"
-        case .weak: "Keep it"
-        case .short: "Keep both"
+        case .gap: flag.missing == 1 ? "One was missed" : "\(flag.missing) were missed"
+        case .weak: "It's a stroke"
+        case .short: "There are two"
         }
     }
 
     static func no(_ flag: StrokeFlag) -> String {
         switch flag.kind {
-        case .gap: "None missing"
-        case .weak: "Remove it"
-        case .short: "Remove one"
+        case .gap: "None were missed"
+        case .weak: "It's not a stroke"
+        case .short: "It's only one"
         }
     }
 }

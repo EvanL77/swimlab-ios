@@ -3,15 +3,66 @@ import SwiftUI
 
 /// The Strokes tab: every counted stroke with its time, the interval since
 /// the one before, and where it came from. Tapping a row moves the video to
-/// that stroke. The row the playhead has reached is marked.
+/// that stroke; the row the playhead has reached is marked. Above the list,
+/// adding or removing a stroke at the playhead; below it, every correction
+/// with its own Undo.
 struct StrokeList: View {
     @Environment(SwimSession.self) private var session
     let strokes: StrokeSet
 
     var body: some View {
         let times = strokes.strokeTimesMS
-        let sources = StrokeSource.byTime(strokes: strokes, flags: session.flags, addedMS: session.addedMS)
+        let sources = StrokeSource.byTime(estimatedMS: session.estimatedMS, flags: session.flags, addedMS: session.addedMS, keptMS: session.keptMS)
         let playback = session.playback
+        VStack(alignment: .leading, spacing: 12) {
+            editControls
+            list(times: times, sources: sources, playback: playback)
+            if session.hasEdits {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Your corrections")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.secondaryText)
+                        .accessibilityAddTraits(.isHeader)
+                    CorrectionList()
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    /// Add at the playhead, or remove the stroke nearest it. Labelled with
+    /// the time so it is clear where the change lands.
+    private var editControls: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            let nowS = session.playback.timeS
+            let nearest = session.strokeNearPlayhead(timeS: nowS)
+            HStack(spacing: 10) {
+                Button {
+                    session.addStrokeAtPlayhead()
+                } label: {
+                    Label("Add at \(Format.clock(nowS))", systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                Button {
+                    session.removeStrokeAtPlayhead()
+                } label: {
+                    Label(
+                        nearest.map { "Remove \(Format.clock($0 / 1000))" } ?? "Remove",
+                        systemImage: "minus"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .disabled(nearest == nil)
+            }
+            .labelStyle(.titleAndIcon)
+            .font(.subheadline.weight(.medium).monospacedDigit())
+            .buttonStyle(.control)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+    }
+
+    private func list(times: [Double], sources: [Double: StrokeSource], playback: PlaybackController) -> some View {
         VStack(spacing: 0) {
             header
             // Ten times a second is plenty for which row is current.
@@ -66,10 +117,15 @@ struct StrokeList: View {
             Text(intervalS.map { "\(Format.fixed($0, 2)) s" } ?? "—")
                 .foregroundStyle(Color.secondaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(source.label)
-                .font(.footnote)
-                .foregroundStyle(source == .doubtful ? Color.warn : source == .added ? Color.accent : Color.muted)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack(spacing: 4) {
+                if source == .kept {
+                    Image(systemName: "checkmark").font(.caption2.weight(.bold))
+                }
+                Text(source.label)
+            }
+            .font(.footnote)
+            .foregroundStyle(source == .doubtful ? Color.warn : source == .added ? Color.accent : source == .kept ? Color.text : Color.muted)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .font(.figure(.subheadline))
         .lineLimit(1)

@@ -8,11 +8,13 @@ import SwiftUI
 struct LiveMetricsView: View {
     let strokes: StrokeSet
     let playback: PlaybackController
+    var review: SwimSession.ReviewStatus = .none
 
     var body: some View {
         TimelineView(.animation) { _ in
             LiveMetricsContent(
                 figures: .at(timeMS: playback.timeS * 1000, strokes: strokes),
+                review: review,
                 // Figures animate when a stroke lands during playback, never
                 // while scrubbing or stepping.
                 animates: playback.isPlaying
@@ -30,7 +32,18 @@ struct LiveMetricsView: View {
 
 private struct LiveMetricsContent: View {
     let figures: LiveFigures
+    let review: SwimSession.ReviewStatus
     let animates: Bool
+
+    /// "Strokes · reviewed" once every doubtful spot is answered, "Strokes ·
+    /// 1 unchecked" while some are open.
+    private var countLabel: String {
+        switch review {
+        case .none: "Strokes"
+        case .open(let count): "Strokes · \(count) unchecked"
+        case .reviewed: "Strokes · reviewed"
+        }
+    }
 
     /// A brief aqua flash on the count as each stroke lands.
     @State private var flashing = false
@@ -50,7 +63,7 @@ private struct LiveMetricsContent: View {
                     }
                 }
                 Spacer(minLength: 0)
-                primary(label: "Strokes", trailing: true) {
+                primary(label: countLabel, trailing: true) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(figures.strokeCount)")
                             .font(.figure(.largeTitle))
@@ -136,6 +149,11 @@ private struct LiveMetricsContent: View {
 
     private var summary: String {
         var parts = ["\(figures.strokeCount) of \(figures.totalStrokes) strokes"]
+        switch review {
+        case .none: break
+        case .open(let count): parts.append("\(count) unchecked")
+        case .reviewed: parts.append("reviewed")
+        }
         if let rate = figures.rateSpm { parts.append("\(Format.fixed(rate, 0)) strokes per minute") }
         if let average = figures.averageRateSpm { parts.append("average \(Format.fixed(average, 0))") }
         if let last = figures.lastIntervalS { parts.append("last stroke \(Format.fixed(last, 2)) seconds") }

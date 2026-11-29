@@ -55,18 +55,28 @@ final class SwimSession {
     private(set) var exportURL: URL?
 
     // MARK: Review
-    // Doubtful spots are put to the swimmer one at a time, and any stroke can
-    // be added or removed at the playhead. A fresh result opens in viewing
-    // mode, where nothing can change the count.
+    // Doubtful spots are put to the swimmer in the review sheet, one at a
+    // time; strokes can also be added or removed by hand from the Strokes
+    // tab. Every change is one entry in `history`, and each can be undone on
+    // its own. Nothing changes the count except those explicit actions.
 
+    private(set) var history: [Correction] = []
+    /// The history added up: what the engine's edit call and the flag filter
+    /// take. Kept stored, as it is read every frame by the timeline.
     private(set) var addedMS: [Double] = []
     private(set) var removedMS: [Double] = []
     private(set) var dismissed: Set<String> = []
-    private(set) var editMode = false
+    /// Strokes the swimmer looked at in review and kept as counted.
+    private(set) var keptMS: [Double] = []
+    /// Second strokes of a cycle placed by estimate in the analysis. Taken
+    /// from the base, as the engine's corrected set no longer marks them.
+    private(set) var estimatedMS: [Double] = []
+    /// The review sheet is open.
     private(set) var reviewing = false
     private(set) var reviewIndex = 0
-    /// Bumped on every correction, for haptics.
-    private(set) var correctionCount = 0
+    @ObservationIgnored private var nextCorrectionID = 0
+    /// What review changed on the player, put back when it closes.
+    @ObservationIgnored private var beforeReview: (speed: Double, overlay: OverlayMode)?
 
     var overlayMode: OverlayMode = .off
     let playback = PlaybackController()
@@ -89,8 +99,21 @@ final class SwimSession {
         if analysis != nil { return .result }
         return nil
     }
-    var hasEdits: Bool { !addedMS.isEmpty || !removedMS.isEmpty || !dismissed.isEmpty }
-    var currentFlag: StrokeFlag? { reviewing && flags.indices.contains(reviewIndex) ? flags[reviewIndex] : nil }
+    var hasEdits: Bool { !history.isEmpty }
+
+    /// How far review has got, for the count's caption and the review button.
+    enum ReviewStatus: Equatable {
+        /// Nothing was doubtful and nothing was changed.
+        case none
+        case open(Int)
+        /// Every doubtful spot has been answered.
+        case reviewed
+    }
+
+    var reviewStatus: ReviewStatus {
+        if !flags.isEmpty { return .open(flags.count) }
+        return history.contains(where: \.fromReview) ? .reviewed : .none
+    }
 
     /// Whether the count carries a warning, as the web page decides it.
     var isWarned: Bool {
@@ -229,7 +252,9 @@ final class SwimSession {
     /// the library will come in this way too.
     func show(_ found: Analysis, videoURL: URL?) {
         analysis = found
-        editMode = false
+        estimatedMS = found.base.strokes.events
+            .filter { $0.contribution == 2 }
+            .flatMap { event in event.strokeTimesMS.filter { $0 != event.tMS } }
         resetEdits()
         applyEdits()
         exportURL = try? LandmarkJSONExporter.write(result: found.extraction)
@@ -261,39 +286,44 @@ final class SwimSession {
     // MARK: - Corrections
 
     private func resetEdits() {
-        addedMS = []
-        removedMS = []
-        dismissed = []
-        reviewing = false
+        history = []
+        if reviewing { closeReview() }
         reviewIndex = 0
     }
 
-    /// Re-derives everything shown from the base analysis plus the corrections.
-    private func applyEdits(seek: Bool = false) {
+    /// Re-derives everything shown from the base analysis plus the history.
+    private func applyEdits() {
         guard let analysis else { return }
+        let totals = Correction.totals(of: history)
+        addedMS = totals.addedMS
+        removedMS = totals.removedMS
+        dismissed = totals.dismissed
         let current = StrokeEdits.apply(to: analysis.base.strokes, addedMS: addedMS, removedMS: removedMS)
+        let times = Set(current.strokeTimesMS)
+        keptMS = totals.keptMS.filter { times.contains($0) }
         strokes = current
         rate = StrokeRateSeries(strokes: current)
         flags = StrokeFlags.find(base: analysis.base, current: current).filter { !dismissed.contains($0.id) }
-        settleReview(seek: seek)
-    }
-
-    private func settleReview(seek: Bool) {
-        if flags.isEmpty || !editMode { reviewing = false }
         reviewIndex = min(reviewIndex, max(0, flags.count - 1))
-        if seek, let flag = currentFlag {
-            playback.scrub(to: flag.tMS / 1000)
-        }
     }
 
-    private func remove(_ timesMS: [Double]) {
-        for time in timesMS {
-            if let index = addedMS.firstIndex(of: time) {
-                addedMS.remove(at: index)
-            } else {
-                removedMS.append(time)
-            }
-        }
+    private func record(_ action: Correction.Action, atMS: Double, fromReview: Bool) {
+        history.append(Correction(id: nextCorrectionID, action: action, atMS: atMS, fromReview: fromReview))
+        nextCorrectionID += 1
+        applyEdits()
+    }
+
+    /// Takes one correction back, whatever came after it.
+    func undo(_ correction: Correction) {
+        history.removeAll { $0.id == correction.id }
+        applyEdits()
+        if reviewing { loopCurrentFlag() }
+    }
+
+    func undoAllEdits() {
+        history = []
+        reviewIndex = 0
+        applyEdits()
     }
 
     /// The counted stroke nearest the playhead, if one is close enough to mean it.
@@ -308,63 +338,110 @@ final class SwimSession {
         return best
     }
 
-    func toggleEditMode() {
-        guard analysis != nil else { return }
-        editMode.toggle()
-        settleReview(seek: false)
+    func addStroke(atMS time: Double) {
+        guard let strokes else { return }
+        // Whole milliseconds, rounded down so a stroke added at the playhead
+        // is already counted there.
+        let time = time.rounded(.down)
+        guard !strokes.strokeTimesMS.contains(time) else { return }
+        record(.add([time]), atMS: time, fromReview: false)
     }
 
-    func startReview() {
-        reviewing = true
-        reviewIndex = 0
-        settleReview(seek: true)
-    }
-
-    func answerFlag(yes: Bool) {
-        guard let flag = currentFlag else { return }
-        if flag.kind == .gap, yes {
-            addedMS.append(contentsOf: flag.suggestedMS)
-            correctionCount += 1
-        } else if flag.kind != .gap, !yes {
-            remove(flag.removeMS)
-            correctionCount += 1
-        } else {
-            dismissed.insert(flag.id)
-        }
-        applyEdits(seek: true)
-    }
-
-    func skipFlag() {
-        guard !flags.isEmpty else { return }
-        reviewIndex = (reviewIndex + 1) % flags.count
-        settleReview(seek: true)
-    }
-
-    func replayFlag() {
-        guard let flag = currentFlag else { return }
-        let fromS = (flag.kind == .gap ? flag.startMS ?? flag.tMS : flag.tMS) / 1000
-        let toS = (flag.kind == .gap ? flag.endMS ?? flag.tMS : flag.tMS) / 1000
-        playback.replay(from: fromS - 1, to: toS + 1)
+    func removeStroke(atMS time: Double) {
+        guard let strokes, strokes.strokeTimesMS.contains(time) else { return }
+        record(.remove([time]), atMS: time, fromReview: false)
     }
 
     func addStrokeAtPlayhead() {
-        guard let strokes, editMode else { return }
-        let time = (playback.timeS * 1000 + 0.5).rounded(.down)
-        guard !strokes.strokeTimesMS.contains(time) else { return }
-        addedMS.append(time)
-        correctionCount += 1
-        applyEdits()
+        addStroke(atMS: playback.timeS * 1000)
     }
 
     func removeStrokeAtPlayhead() {
-        guard editMode, let time = strokeNearPlayhead(timeS: playback.timeS) else { return }
-        remove([time])
-        correctionCount += 1
-        applyEdits()
+        guard let time = strokeNearPlayhead(timeS: playback.timeS) else { return }
+        removeStroke(atMS: time)
     }
 
-    func undoAllEdits() {
-        resetEdits()
-        applyEdits()
+    // MARK: - Review
+
+    /// Opens review on the first doubtful spot: the video goes to it and
+    /// loops it at quarter speed with the arms drawn, so the answer is one
+    /// look and one tap.
+    func openReview() {
+        guard analysis != nil else { return }
+        if beforeReview == nil {
+            beforeReview = (playback.speed, overlayMode)
+        }
+        reviewing = true
+        reviewIndex = 0
+        if !flags.isEmpty {
+            playback.setSpeed(0.25)
+            if overlayMode == .off { overlayMode = .arms }
+        }
+        loopCurrentFlag()
+    }
+
+    func closeReview() {
+        reviewing = false
+        playback.stopLoop()
+        playback.pause()
+        if let beforeReview {
+            playback.setSpeed(beforeReview.speed)
+            overlayMode = beforeReview.overlay
+        }
+        beforeReview = nil
+    }
+
+    /// The flag on screen in review; nil once every flag is answered.
+    var currentFlag: StrokeFlag? {
+        reviewing && flags.indices.contains(reviewIndex) ? flags[reviewIndex] : nil
+    }
+
+    /// The stretch of video a flag is about, with half a second either side.
+    static func segment(of flag: StrokeFlag) -> (startS: Double, endS: Double) {
+        switch flag.kind {
+        case .gap:
+            return (((flag.startMS ?? flag.tMS) - 500) / 1000, ((flag.endMS ?? flag.tMS) + 500) / 1000)
+        case .short, .weak:
+            return ((flag.tMS - 700) / 1000, (flag.tMS + 500) / 1000)
+        }
+    }
+
+    func loopCurrentFlag() {
+        guard let flag = currentFlag else {
+            playback.stopLoop()
+            playback.pause()
+            return
+        }
+        let segment = Self.segment(of: flag)
+        playback.loop(from: segment.startS, to: segment.endS)
+    }
+
+    /// Answers the flag on screen. `yes` means the count was right as the
+    /// engine read it at a doubtful stroke (it is a stroke, there are two),
+    /// or, for a gap, that strokes were missed. The correction applies at
+    /// once and the next flag starts looping.
+    func answerFlag(yes: Bool) {
+        guard let flag = currentFlag else { return }
+        switch (flag.kind, yes) {
+        case (.gap, true):
+            record(.add(flag.suggestedMS), atMS: flag.tMS, fromReview: true)
+        case (.gap, false):
+            record(.keep(flagID: flag.id, timesMS: []), atMS: flag.tMS, fromReview: true)
+        case (_, false):
+            record(.remove(flag.removeMS), atMS: flag.tMS, fromReview: true)
+        case (_, true):
+            record(.keep(flagID: flag.id, timesMS: flag.removeMS), atMS: flag.tMS, fromReview: true)
+        }
+        loopCurrentFlag()
+    }
+
+    func showFlag(at index: Int) {
+        guard reviewing, !flags.isEmpty else { return }
+        reviewIndex = (index % flags.count + flags.count) % flags.count
+        loopCurrentFlag()
+    }
+
+    func skipFlag() {
+        showFlag(at: reviewIndex + 1)
     }
 }
