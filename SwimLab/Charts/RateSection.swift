@@ -2,15 +2,23 @@ import AnalysisEngine
 import Charts
 import SwiftUI
 
-/// Stroke rate through the swim, on the same time axis as the wrist chart: a
-/// dot per stroke, the 3-stroke rate as the line (what the live readout
-/// shows), and the whole-swim average dashed. Hidden when there are too few
-/// strokes to draw a line.
+/// The Stroke rate tab: the rate through the swim with the playhead, the
+/// point the playhead is on enlarged, and drag-to-seek. Underneath, muted and
+/// labelled as the whole clip's, the statistics that do not move with
+/// playback. A dot per stroke, the 3-stroke rate as the line (what the live
+/// rate shows), and the clip average dashed.
 struct RateSection: View {
     @Environment(SwimSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: SwimSession.Analysis
     let strokes: StrokeSet
     let rate: StrokeRateSeries
+    var chartHeight: CGFloat = 184
+
+    /// The time under the finger while dragging on the chart.
+    @State private var selectedMS: Double?
+    /// Where the plot sits in the chart, for turning a tap into a time.
+    @State private var plotFrame: CGRect = .zero
 
     private struct LinePoint: Identifiable {
         let id: Int
@@ -20,65 +28,83 @@ struct RateSection: View {
     }
 
     var body: some View {
-        Panel {
-            PanelHeader(title: "Stroke rate", detail: "Strokes per minute through the swim")
-
-            ChartWell { chart }
+        VStack(alignment: .leading, spacing: 12) {
+            ChartWell(height: chartHeight) { chart }
                 .accessibilityElement()
-                .accessibilityLabel("Stroke rate over time; tap to seek")
+                .accessibilityLabel("Stroke rate over time")
                 .accessibilityValue(chartSummary)
+                .accessibilityHint("Tap or drag across the chart to move the video")
 
-            FlowLayout(spacing: 16) {
-                LegendItem(text: "Rate over the last 3 strokes") {
-                    Capsule().fill(Color.accent).frame(width: 16, height: 3)
-                }
-                LegendItem(text: "Each stroke") {
-                    Circle().fill(Color.muted).frame(width: 6, height: 6)
-                }
-                LegendItem(text: "Average") {
-                    Line().stroke(Color.secondaryText, style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(width: 16, height: 1)
-                }
-                Text("Tap the chart to jump")
-                    .font(.caption)
-                    .foregroundStyle(Color.muted)
-            }
-            .padding(.top, 8)
-
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 24), GridItem(.flexible())], alignment: .leading, spacing: 16) {
-                MetricTile(
-                    label: "Average",
-                    value: strokes.rateSpm.flatMap { $0 != 0 ? Format.fixed($0, 0) : nil },
-                    unit: "/min",
-                    sub: "whole swim"
-                )
-                MetricTile(
-                    label: "Range",
-                    value: rangeText,
-                    unit: "/min",
-                    sub: "slowest to fastest"
-                )
-                MetricTile(
-                    label: "Tempo variation",
-                    value: rate.variationPct.map { Format.fixed($0, 0) },
-                    unit: "%",
-                    sub: "lower is steadier"
-                )
-                MetricTile(
-                    label: "Start to finish",
-                    value: rate.fadePct.map(Format.signed),
-                    unit: "%",
-                    sub: fadeSub
-                )
-            }
-            .padding(.top, 20)
+            clipStatistics
+                // Compact by design; VoiceOver reads each figure in full.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
             if let note = Copy.rateNote(strokes: strokes, base: analysis.base) {
                 Text(note)
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)
-                    .padding(.top, 16)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .onChange(of: selectedMS) { _, timeMS in
+            if let timeMS { session.playback.scrub(to: timeMS / 1000) }
+        }
+    }
+
+    // MARK: - Clip statistics
+
+    private var clipStatistics: some View {
+        let columns = typeSize > .xLarge ? 2 : 4
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Whole clip")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.secondaryText)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .topLeading), count: columns),
+                alignment: .leading,
+                spacing: 12
+            ) {
+                statistic("Average", strokes.rateSpm.flatMap { $0 != 0 ? Format.fixed($0, 0) : nil }, unit: "/min") {
+                    Line()
+                        .stroke(Color.secondaryText, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .frame(width: 12, height: 1)
+                }
+                statistic("Range", rangeText, unit: nil)
+                statistic("Variation", rate.variationPct.map { Format.fixed($0, 0) }, unit: "%")
+                statistic("Start to finish", rate.fadePct.map(Format.signed), unit: "%")
+            }
+        }
+    }
+
+    private func statistic(
+        _ label: String,
+        _ value: String?,
+        unit: String?,
+        @ViewBuilder swatch: () -> some View = { EmptyView() }
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                swatch()
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value ?? "—")
+                    .font(.figure(.subheadline))
+                    .foregroundStyle(Color.secondaryText)
+                if let unit, value != nil {
+                    Text(unit)
+                        .font(.caption)
+                        .foregroundStyle(Color.muted)
+                }
+            }
+            .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var rangeText: String? {
@@ -86,17 +112,12 @@ struct RateSection: View {
         return "\(Format.fixed(low, 0))–\(Format.fixed(high, 0))"
     }
 
-    private var fadeSub: String {
-        guard let start = rate.startRateSpm, let end = rate.endRateSpm else {
-            return "too few strokes tracked to compare"
-        }
-        return "\(Format.fixed(start, 0)) to \(Format.fixed(end, 0)) /min, first third to last"
-    }
-
     private var chartSummary: String {
         guard let range = rangeText else { return "No rate measured" }
         return "\(rate.points.count) points, \(range) strokes per minute"
     }
+
+    // MARK: - Chart
 
     /// The y axis: gridlines every 5, 10 or 20 strokes a minute, with the
     /// range padded out to whole steps.
@@ -146,7 +167,7 @@ struct RateSection: View {
 
             ForEach(Array(rate.points.enumerated()), id: \.offset) { _, point in
                 PointMark(x: .value("Time", point.tMS), y: .value("Rate", point.rateSpm))
-                    .symbolSize(28)
+                    .symbolSize(20)
                     .foregroundStyle(Color.muted)
             }
 
@@ -165,12 +186,63 @@ struct RateSection: View {
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
+        .chartXSelection(value: $selectedMS)
         .padding(.horizontal, 6)
         .padding(.vertical, 12)
         .chartOverlay { proxy in
             ZStack {
                 GridLabels(proxy: proxy, values: gridValues)
-                ChartPlayhead(proxy: proxy, playback: session.playback)
+                CurrentRateMark(proxy: proxy, playback: session.playback, rate: rate)
+                ChartPlayhead(proxy: proxy, playback: session.playback, seeksOnTap: false)
+                GeometryReader { geometry in
+                    let frame = proxy.plotFrame.map { geometry[$0] } ?? .zero
+                    Color.clear
+                        .onAppear { plotFrame = frame }
+                        .onChange(of: frame) { _, new in plotFrame = new }
+                }
+            }
+            .allowsHitTesting(false)
+        }
+        // Dragging is the chart's own selection, which leaves vertical
+        // scrolling alone; a tap seeks too.
+        .simultaneousGesture(
+            SpatialTapGesture().onEnded { tap in
+                guard plotFrame.width > 0 else { return }
+                let share = min(max((tap.location.x - plotFrame.minX) / plotFrame.width, 0), 1)
+                session.playback.scrub(to: share * durationMS / 1000)
+            }
+        )
+    }
+}
+
+/// The point on the rate line the playhead has reached, enlarged. It moves
+/// from point to point as strokes land. It is not labelled: the line is the
+/// engine's per-cycle series, which can differ from the live rate above
+/// (the last three stroke intervals) where a cycle was counted as two.
+private struct CurrentRateMark: View {
+    let proxy: ChartProxy
+    let playback: PlaybackController
+    let rate: StrokeRateSeries
+
+    var body: some View {
+        GeometryReader { geometry in
+            if let anchor = proxy.plotFrame {
+                let plot = geometry[anchor]
+                TimelineView(.animation) { _ in
+                    let index = LiveFigures.currentRatePoint(timeMS: playback.timeS * 1000, in: rate)
+                    ZStack {
+                        if let index,
+                           let x = proxy.position(forX: rate.points[index].tMS),
+                           let y = proxy.position(forY: rate.points[index].smoothedRateSpm) {
+                            Circle()
+                                .fill(Color.accent)
+                                .frame(width: 11, height: 11)
+                                .overlay { Circle().strokeBorder(Color.inset, lineWidth: 2) }
+                                .position(x: plot.minX + x, y: plot.minY + y)
+                        }
+                    }
+                    .animation(playback.isPlaying ? .snappy(duration: 0.2) : nil, value: index)
+                }
             }
         }
     }
@@ -186,8 +258,9 @@ private struct Line: Shape {
     }
 }
 
-/// Gridline values at the left edge, above each line, or below it where the
-/// line is too close to the top to fit one above.
+/// Gridline values at the left edge, above each line. A line too close to
+/// the top for its label goes without one, and on a short chart only every
+/// other line is labelled.
 private struct GridLabels: View {
     let proxy: ChartProxy
     let values: [Double]
@@ -196,13 +269,19 @@ private struct GridLabels: View {
         GeometryReader { geometry in
             if let anchor = proxy.plotFrame {
                 let plot = geometry[anchor]
-                ForEach(values, id: \.self) { value in
-                    if let y = proxy.position(forY: value) {
-                        let lineY = plot.minY + y
+                // On a short chart, label every other line so they don't touch.
+                let spacing = values.count >= 2
+                    ? abs((proxy.position(forY: values[1]) ?? 0) - (proxy.position(forY: values[0]) ?? 0))
+                    : .infinity
+                let every = spacing < 22 ? 2 : 1
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    if index % every == 0, let y = proxy.position(forY: value), plot.minY + y >= 16 {
+                        // Fixed size: axis labels inside a fixed-height chart
+                        // can't grow with Dynamic Type without covering it.
                         Text(Format.fixed(value, 0))
-                            .font(.system(.caption, design: .monospaced))
+                            .font(.system(size: 11, design: .monospaced))
                             .foregroundStyle(Color.muted)
-                            .position(x: plot.minX + 16, y: lineY < 16 ? lineY + 8 : lineY - 8)
+                            .position(x: plot.minX + 16, y: plot.minY + y - 8)
                     }
                 }
             }

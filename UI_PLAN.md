@@ -1,6 +1,6 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
-Status: revision 2, approved 2026-11-27. Phase 0 and phase 1 built; see
+Status: revision 2, approved 2026-11-27. Phases 0 to 3 built; see
 section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
 extraction and `SwimSession`'s counting logic stay as they are.
@@ -413,3 +413,56 @@ Differences from section 5 for phase 1:
 - Track again keeps the current result until the new run finishes.
 - The clock and play button still sit on the video; they move under it in
   phase 2. The stats, review bar and charts are unchanged below it.
+
+**Phase 2 (2026-11-27).** `PlayerControls` under the video: play/pause,
+clock, frame back and forward, and speed (1x, 0.5x, 0.25x via
+`PlaybackController.speed`), with the stroke timeline beneath. Nothing is
+drawn over the video any more; tap plays and pauses, a sideways swipe jogs
+one frame per 8 points. The timeline left the review bar. Ticks show the
+source: solid (counted), hollow (estimated second stroke of a cycle), aqua
+(added), amber (to check). A selection haptic fires as a scrub crosses a
+stroke. The control row stops growing past xxLarge text. Screenshots in
+`docs/screenshots/phase2/`.
+
+Checked in the Simulator: set 0.25x, scrubbed to the amber tick and played
+one-handed (one second of clip took about four); live figures followed;
+tapping the video paused; an 80-point swipe moved back 10 frames. Haptics
+cannot be felt in the Simulator and are not verified.
+
+Not in phase 2: the segment loop for review moves to phase 4, where it is
+used. The "kept after review" tick style also waits for phase 4's edit
+history.
+
+**Phase 3 (2026-11-28).** The live block (`LiveMetricsView`) is pinned under
+the timeline: current rate and count ("6 of 14") large, with the running
+average, last interval and swim time beneath, and a "Final" tag once the
+swim is over. All of it comes from `LiveFigures.at(timeMS:strokes:)`, a pure
+function over the engine's `LiveMetrics` and stroke times. The count and rate
+roll with `numericText` and the count flashes aqua as a stroke lands, only
+while playing. Below it, Stroke rate (default) and Strokes tabs. The rate chart
+gets a playhead, the current point enlarged, tap and drag to seek
+(`chartXSelection`, which leaves vertical scrolling alone), and the whole-clip
+statistics underneath under a "Whole clip" label. The chart's height is
+whatever is left on screen, so on an iPhone SE the video, timeline, live
+figures and chart all show without scrolling. The Strokes tab lists every
+stroke with time, interval and source; tap to seek; the reached row is marked.
+The tracking dot (green good, amber weak rhythm, red patchy) opens a Tracking
+sheet holding the wrist chart and Export; poor tracking also shows a one-line
+warning above the tabs. Tests: `LiveFiguresTests` (scrubbing backward matches
+playing forward at 60 Hz for 25 seeded times per clip; figures against the
+engine; current chart point; dot against the engine's warning). Screenshots in
+`docs/screenshots/phase3/`.
+
+Choices and leftovers:
+- The highlighted chart point has no number on it. The line is the engine's
+  per-cycle series and the live rate is the last three stroke intervals; in
+  cycle regime they differ (ben.MOV at 0:08.9: live 111, point about 90).
+  Labelling the point would put two different rates side by side.
+- At the end of the swim, "avg" switches to the clip's average (the engine's
+  median-based rate), so it never disagrees with "Whole clip". Before that it
+  is the mean of the intervals so far, gaps excluded.
+- The review card now sits below the tabs until phase 4 turns it into the
+  one-line row above them. The Tracking sheet is the existing section in a
+  sheet; its polish (crowded stroke labels on the wrist chart) is phase 5.
+- Not measured: dropped frames in Instruments, and haptics. Both need the
+  device pass.

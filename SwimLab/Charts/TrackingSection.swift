@@ -237,3 +237,39 @@ private struct StrokeLabels: View {
         }
     }
 }
+
+/// Opened from the tracking dot in the navigation bar: how well the pose was
+/// tracked, the wrist chart behind the count, and the landmark export.
+struct TrackingDetailsSheet: View {
+    @Environment(SwimSession.self) private var session
+    @Environment(\.dismiss) private var dismiss
+    let analysis: SwimSession.Analysis
+    let strokes: StrokeSet
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    TrackingSection(analysis: analysis, strokes: strokes)
+                    if let exportURL = session.exportURL {
+                        ShareLink(item: exportURL) {
+                            Label("Export landmarks", systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                .padding(16)
+            }
+            .background(Color.bg.ignoresSafeArea())
+            .navigationTitle("Tracking")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(Color.bg)
+    }
+}

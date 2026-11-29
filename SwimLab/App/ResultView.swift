@@ -1,27 +1,43 @@
 import AnalysisEngine
 import SwiftUI
 
-/// The result: the video pinned at the top, everything else scrolling under
-/// it, and the clip's actions in the navigation bar.
+/// The result: the video, its controls and the live figures pinned at the
+/// top; the Stroke rate and Strokes tabs scrolling under them; the clip's
+/// actions and the tracking dot in the navigation bar.
 struct ResultView: View {
     @Environment(SwimSession.self) private var session
     @State private var isShowingGuide = false
+    @State private var isShowingTracking = false
+    @State private var tab = Tab.rate
+
+    enum Tab: Hashable { case rate, strokes }
 
     /// The video never takes more than this share of the screen's height.
     private static let maxVideoShare: CGFloat = 0.45
+    /// Roughly what sits between the video and the chart: controls and
+    /// timeline, live figures, the tab picker and spacing.
+    private static let pinnedBelowVideo: CGFloat = 266
 
     var body: some View {
         GeometryReader { geometry in
             if let analysis = session.analysis, let strokes = session.strokes {
+                let size = geometry.size
                 VStack(spacing: 0) {
-                    VideoStage(analysis: analysis, maxHeight: geometry.size.height * Self.maxVideoShare)
+                    VideoStage(analysis: analysis, maxHeight: size.height * Self.maxVideoShare)
+                    PlayerControls(strokes: strokes)
+                    if strokes.strokeCount > 0 {
+                        LiveMetricsView(strokes: strokes, playback: session.playback)
+                    }
                     ScrollView {
-                        details(analysis: analysis, strokes: strokes, width: geometry.size.width)
+                        details(analysis: analysis, strokes: strokes, chartHeight: chartHeight(analysis: analysis, size: size))
                             .padding(.horizontal, 16)
-                            .padding(.top, 16)
+                            .padding(.top, 12)
                             .padding(.bottom, 48)
                     }
                     .scrollBounceBehavior(.basedOnSize)
+                }
+                .sheet(isPresented: $isShowingTracking) {
+                    TrackingDetailsSheet(analysis: analysis, strokes: strokes)
                 }
             }
         }
@@ -30,6 +46,9 @@ struct ResultView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                if let analysis = session.analysis {
+                    qualityDot(TrackingQuality(analysis.base))
+                }
                 overlayMenu
                 moreMenu
             }
@@ -39,30 +58,77 @@ struct ResultView: View {
         }
     }
 
+    /// The chart takes what is left of the screen once the pinned part and
+    /// the tab picker are placed, so on the smallest phone it is still in
+    /// view without scrolling.
+    private func chartHeight(analysis: SwimSession.Analysis, size: CGSize) -> CGFloat {
+        let aspect = CGFloat(analysis.extraction.width) / CGFloat(max(analysis.extraction.height, 1))
+        let video = min(size.width / max(aspect, 0.01), size.height * Self.maxVideoShare)
+        let warning: CGFloat = TrackingQuality(analysis.base) == .good ? 0 : 44
+        return min(max(size.height - video - Self.pinnedBelowVideo - warning, 96), 220)
+    }
+
     @ViewBuilder
-    private func details(analysis: SwimSession.Analysis, strokes: StrokeSet, width: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+    private func details(analysis: SwimSession.Analysis, strokes: StrokeSet, chartHeight: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             if strokes.strokeCount == 0 {
                 NoStrokesPanel(showGuide: { isShowingGuide = true })
             } else {
-                StatsReadout(strokes: strokes, playback: session.playback, style: width < 500 ? .twoColumns : .fourColumns)
+                if let warning = TrackingQuality(analysis.base).warning {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Color.warn)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Picker("Show", selection: $tab) {
+                    Text("Stroke rate").tag(Tab.rate)
+                    Text("Strokes").tag(Tab.strokes)
+                }
+                .pickerStyle(.segmented)
+
+                switch tab {
+                case .rate:
+                    if let rate = session.rate, rate.points.count >= 2 {
+                        RateSection(analysis: analysis, strokes: strokes, rate: rate, chartHeight: chartHeight)
+                    } else {
+                        Text("Too few strokes to draw a rate.")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondaryText)
+                            .frame(maxWidth: .infinity, minHeight: chartHeight)
+                            .background(Color.inset, in: RoundedRectangle(cornerRadius: Radius.inset))
+                    }
+                case .strokes:
+                    StrokeList(strokes: strokes)
+                }
+
                 ReviewBar(strokes: strokes)
+                    .padding(.top, 4)
 
                 let note = Copy.swimNote(strokes: strokes, base: analysis.base)
                 Text(note.text)
                     .font(.footnote)
-                    .foregroundStyle(note.warn ? Color.warn : Color.secondaryText)
+                    .foregroundStyle(Color.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
-
-                if let rate = session.rate, rate.points.count >= 2 {
-                    RateSection(analysis: analysis, strokes: strokes, rate: rate)
-                }
             }
-            TrackingSection(analysis: analysis, strokes: strokes)
         }
     }
 
     // MARK: - Toolbar
+
+    private func qualityDot(_ quality: TrackingQuality) -> some View {
+        Button {
+            isShowingTracking = true
+        } label: {
+            Circle()
+                .fill(quality == .good ? Color.good : quality == .uncertain ? Color.warn : Color.error)
+                .frame(width: 10, height: 10)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(quality.label)
+        .accessibilityHint("Shows tracking details")
+    }
 
     private var overlayMenu: some View {
         @Bindable var session = session

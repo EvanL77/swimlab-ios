@@ -3,9 +3,11 @@ import SwiftUI
 
 /// The playhead over a chart, and tap-to-seek. It sits in the chart's overlay
 /// so the chart itself is drawn once and only this line moves with playback.
+/// A chart that seeks by its own selection gesture turns `seeksOnTap` off.
 struct ChartPlayhead: View {
     let proxy: ChartProxy
     let playback: PlaybackController
+    var seeksOnTap = true
 
     var body: some View {
         GeometryReader { geometry in
@@ -22,14 +24,16 @@ struct ChartPlayhead: View {
                 }
                 .allowsHitTesting(false)
 
-                Color.clear
-                    .contentShape(Rectangle())
-                    .gesture(
-                        SpatialTapGesture().onEnded { tap in
-                            guard let timeMS: Double = proxy.value(atX: tap.location.x - plot.minX) else { return }
-                            playback.seek(to: timeMS / 1000)
-                        }
-                    )
+                if seeksOnTap {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(
+                            SpatialTapGesture().onEnded { tap in
+                                guard let timeMS: Double = proxy.value(atX: tap.location.x - plot.minX) else { return }
+                                playback.seek(to: timeMS / 1000)
+                            }
+                        )
+                }
             }
         }
     }
@@ -37,11 +41,12 @@ struct ChartPlayhead: View {
 
 /// The inset well both charts sit in.
 struct ChartWell<Content: View>: View {
+    var height: CGFloat = 184
     @ViewBuilder var content: Content
 
     var body: some View {
         content
-            .frame(height: 184)
+            .frame(height: height)
             .background(Color.inset, in: RoundedRectangle(cornerRadius: Radius.inset))
             .clipShape(RoundedRectangle(cornerRadius: Radius.inset))
     }

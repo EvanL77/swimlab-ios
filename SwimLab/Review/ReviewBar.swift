@@ -1,8 +1,8 @@
 import AnalysisEngine
 import SwiftUI
 
-/// Where the count is doubtful, the swimmer decides. The bar holds the time
-/// bar, the state of the review, one question at a time with its answers,
+/// Where the count is doubtful, the swimmer decides. The bar holds the state
+/// of the review, one question at a time with its answers,
 /// and, in edit mode, the buttons that add or remove a stroke at the playhead.
 struct ReviewBar: View {
     @Environment(SwimSession.self) private var session
@@ -12,8 +12,6 @@ struct ReviewBar: View {
         let flags = session.flags
         let flag = session.currentFlag
         VStack(alignment: .leading, spacing: 12) {
-            TimelineBar(strokes: strokes, flags: flags, playback: session.playback)
-
             VStack(alignment: .leading, spacing: 4) {
                 Text(status(flags: flags, flag: flag))
                     .font(.subheadline.weight(.medium))

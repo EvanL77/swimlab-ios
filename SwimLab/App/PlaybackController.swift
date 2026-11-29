@@ -9,6 +9,9 @@ import Observation
 final class PlaybackController {
     private(set) var isPlaying = false
     private(set) var durationS = 0.0
+    /// Playback speed. Slow motion is how technique is watched.
+    private(set) var speed = 1.0
+    static let speeds = [1.0, 0.5, 0.25]
 
     @ObservationIgnored let player = AVPlayer()
     @ObservationIgnored private var timeObserver: Any?
@@ -26,6 +29,7 @@ final class PlaybackController {
         // The web video is muted, and a swim clip's sound adds nothing.
         player.isMuted = true
         player.actionAtItemEnd = .pause
+        player.defaultRate = 1
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(value: 1, timescale: 60),
             queue: .main
@@ -112,6 +116,20 @@ final class PlaybackController {
         if timeS >= durationS - 0.01 { seek(to: 0) }
         player.play()
         isPlaying = true
+    }
+
+    /// 1x, then 0.5x, then 0.25x, then back to 1x. Takes effect at once if
+    /// the video is playing.
+    func cycleSpeed() {
+        let index = Self.speeds.firstIndex(of: speed) ?? 0
+        setSpeed(Self.speeds[(index + 1) % Self.speeds.count])
+    }
+
+    func setSpeed(_ newSpeed: Double) {
+        speed = newSpeed
+        // `play()` starts at the default rate; a playing video changes now.
+        player.defaultRate = Float(newSpeed)
+        if isPlaying { player.rate = Float(newSpeed) }
     }
 
     func pause() {
