@@ -156,8 +156,9 @@ Documents folder, then read `Documents/AutoRun/ben.MOV.summary.json`).
 ## Not done
 
 Anything that needs a physical iPhone or a paid developer account: the speed
-measurement and the 720 against 1080 comparison on device (Phase 1), and all
-of Phase 6 (privacy manifest, TestFlight, App Store). The Photos and Files
+measurement and the 720 against 1080 comparison on device (Phase 1), plus
+TestFlight and App Store submission. The app privacy manifest is in place.
+The Photos and Files
 pickers were not exercised in the Simulator; clips were loaded through the
 debug auto-run path, which shares everything after the pick.
 

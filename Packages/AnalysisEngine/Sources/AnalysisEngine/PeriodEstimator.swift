@@ -28,8 +28,15 @@ enum PeriodEstimator {
             return (nil, 0.0)
         }
 
-        var autocorrelation = Array(repeating: 0.0, count: centered.count)
+        let lowerBound = max(1, Int(configuration.minimumPeriodSeconds * fps))
+        let upperBound = min(centered.count - 1, Int(configuration.maximumPeriodSeconds * fps))
+        guard upperBound > lowerBound else { return (nil, 0.0) }
+
+        // The peak search only reads these lags. Computing the full
+        // autocorrelation costs O(n²) on long videos for no change in result.
+        var autocorrelation = Array(repeating: 0.0, count: upperBound)
         for lag in autocorrelation.indices {
+            if lag != 0 && lag < lowerBound { continue }
             if lag.isMultiple(of: 64) {
                 try Task.checkCancellation()
             }
@@ -41,20 +48,10 @@ enum PeriodEstimator {
         }
 
         let zeroLag = autocorrelation[0]
-        for index in autocorrelation.indices {
+        for index in lowerBound..<upperBound {
             autocorrelation[index] /= zeroLag
         }
         try Task.checkCancellation()
-
-        let lowerBound = max(
-            1,
-            Int(configuration.minimumPeriodSeconds * fps)
-        )
-        let upperBound = min(
-            autocorrelation.count - 1,
-            Int(configuration.maximumPeriodSeconds * fps)
-        )
-        guard upperBound > lowerBound else { return (nil, 0.0) }
 
         // Python passes ac[lo:hi] to scipy.find_peaks. The slice is exclusive
         // at `hi`, and both slice endpoints are ineligible to be peaks.

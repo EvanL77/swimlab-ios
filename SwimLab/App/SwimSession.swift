@@ -102,6 +102,7 @@ final class SwimSession {
 
     @ObservationIgnored private var trackingTask: Task<Void, Never>?
     @ObservationIgnored private var workTask: Task<Analysis, Error>?
+    @ObservationIgnored private var trackingGeneration = 0
     @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     var fileName: String { clipName ?? video?.displayName ?? "" }
@@ -163,7 +164,7 @@ final class SwimSession {
         video?.deleteCopy()
         video = picked
         isLoadingVideo = true
-        defer { isLoadingVideo = false }
+        defer { if video == picked { isLoadingVideo = false } }
 
         let asset = AVURLAsset(url: picked.url)
         do {
@@ -184,6 +185,7 @@ final class SwimSession {
     }
 
     private func resetForNewVideo() {
+        cancelTracking()
         clipID = nil
         clipName = nil
         saveError = nil
@@ -212,10 +214,13 @@ final class SwimSession {
         isTracking = true
         progress = (0, 0)
         holdAwake(true)
+        trackingGeneration += 1
+        let generation = trackingGeneration
 
         let report: @Sendable (Int, Int) -> Void = { [weak self] done, total in
             Task { @MainActor in
-                guard let self, self.isTracking, done > self.progress.done else { return }
+                guard let self, self.trackingGeneration == generation,
+                      self.isTracking, done > self.progress.done else { return }
                 self.progress = (done, total)
             }
         }
@@ -242,19 +247,28 @@ final class SwimSession {
             } catch {
                 outcome = .failure(error)
             }
-            self?.finishTracking(outcome, for: video)
+            self?.finishTracking(outcome, for: video, generation: generation)
         }
     }
 
     func cancelTracking() {
         workTask?.cancel()
         trackingTask?.cancel()
+        workTask = nil
+        trackingTask = nil
+        trackingGeneration += 1
+        if isTracking {
+            isTracking = false
+            holdAwake(false)
+        }
     }
 
-    private func finishTracking(_ outcome: Result<Analysis, Error>, for tracked: PickedVideo) {
+    private func finishTracking(_ outcome: Result<Analysis, Error>, for tracked: PickedVideo, generation: Int) {
+        guard generation == trackingGeneration, video == tracked else { return }
+        workTask = nil
+        trackingTask = nil
         isTracking = false
         holdAwake(false)
-        guard video == tracked else { return }
         switch outcome {
         case .success(let found):
             adopt(found, videoAt: tracked)

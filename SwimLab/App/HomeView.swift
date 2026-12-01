@@ -69,6 +69,7 @@ struct HomeView: View {
     let showGuide: () -> Void
 
     @State private var photoItem: PhotosPickerItem?
+    @State private var importToken = UUID()
     @State private var isShowingPhotos = false
     @State private var isShowingFiles = false
     @State private var renaming: ClipStore.Meta?
@@ -239,20 +240,26 @@ struct HomeView: View {
 
     private func importPhoto(_ item: PhotosPickerItem?) {
         guard let item else { return }
+        let token = UUID()
+        importToken = token
         session.beginLoadingVideo()
         openClip()
         Task {
+            defer { if importToken == token { photoItem = nil } }
             do {
                 guard let picked = try await item.loadTransferable(type: PickedVideo.self) else {
-                    session.failLoadingVideo(named: nil)
+                    if importToken == token { session.failLoadingVideo(named: nil) }
+                    return
+                }
+                guard importToken == token else {
+                    picked.deleteCopy()
                     return
                 }
                 // The Photos copy has a generated name; say where it came from instead.
                 await session.setVideo(PickedVideo(url: picked.url, displayName: "Photo library video"))
             } catch {
-                session.failLoadingVideo(named: nil)
+                if importToken == token { session.failLoadingVideo(named: nil) }
             }
-            photoItem = nil
         }
     }
 
@@ -261,14 +268,20 @@ struct HomeView: View {
             if case .failure = result { session.failLoadingVideo(named: nil) }
             return
         }
+        let token = UUID()
+        importToken = token
         session.beginLoadingVideo()
         openClip()
         Task {
             do {
                 let picked = try await Task.detached { try PickedVideo.copyToTemporaryStorage(from: url) }.value
+                guard importToken == token else {
+                    picked.deleteCopy()
+                    return
+                }
                 await session.setVideo(picked)
             } catch {
-                session.failLoadingVideo(named: url.lastPathComponent)
+                if importToken == token { session.failLoadingVideo(named: url.lastPathComponent) }
             }
         }
     }

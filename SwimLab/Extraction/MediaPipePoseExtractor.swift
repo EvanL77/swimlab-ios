@@ -76,8 +76,6 @@ struct MediaPipePoseExtractor {
         // Diagnostic only: -SwimLabStateless YES tracks every frame as a still.
         let stateless = UserDefaults.standard.bool(forKey: "SwimLabStateless")
         if stateless { options.runningMode = .image }
-        #else
-        let stateless = false
         #endif
         options.numPoses = 1
         options.minPoseDetectionConfidence = 0.5
@@ -180,9 +178,13 @@ struct MediaPipePoseExtractor {
             var landmarks: [LandmarkName: PoseLandmark]?
             if let picture {
                 let image = try MPImage(pixelBuffer: picture)
+                #if DEBUG
                 let result = stateless
                     ? try landmarker.detect(image: image)
                     : try landmarker.detect(videoFrame: image, timestampInMilliseconds: tMS)
+                #else
+                let result = try landmarker.detect(videoFrame: image, timestampInMilliseconds: tMS)
+                #endif
                 if let pose = result.landmarks.first {
                     landmarks = Self.landmarks(from: pose)
                 }
