@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/hero.png" width="100%" alt="SwimLab: stroke counting from pose tracking">
+</p>
+
 # SwimLab for iPhone
 
 [![Engine tests](https://github.com/EvanL77/swimlab-ios/actions/workflows/engine-tests.yml/badge.svg)](https://github.com/EvanL77/swimlab-ios/actions/workflows/engine-tests.yml)
