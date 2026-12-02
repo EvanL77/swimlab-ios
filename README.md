@@ -1,166 +1,160 @@
 # SwimLab for iPhone
 
-The SwimLab stroke counter as a native SwiftUI app. It is a port of the web
-app in `swimlab-web` (commit `803cf41`), which stays the reference: algorithm
-changes are made and scored there first, then ported here against golden
-files. `PLAN.md` is the plan this follows.
+[![Engine tests](https://github.com/EvanL77/swimlab-ios/actions/workflows/engine-tests.yml/badge.svg)](https://github.com/EvanL77/swimlab-ios/actions/workflows/engine-tests.yml)
 
-## Layout
+**Counts freestyle strokes and stroke rate from an ordinary phone video of a
+swimmer, entirely on device.** Pick a clip, and SwimLab tracks the swimmer's
+pose frame by frame, finds each stroke from the wrist motion, and lets you
+play the swim back with the live count and rate beside it, then check and
+correct any stroke the counter was unsure of.
+
+<p align="center">
+  <img src="docs/images/library.png" width="23%" alt="Clip library with stroke counts">
+  <img src="docs/images/result.png" width="23%" alt="Result screen: video, stroke timeline, live rate and count, rate chart">
+  <img src="docs/images/review.png" width="23%" alt="Reviewing an uncertain stroke with the arm overlay at quarter speed">
+</p>
+<p align="center">
+  <img src="docs/images/landscape.png" width="70%" alt="Full-screen landscape playback with the live rate and count">
+</p>
+
+This is one half of the SwimLab project. **[swimlab-web](https://github.com/EvanL77/swimlab-web)**
+is where the counting algorithm is designed and scored against hand-labelled
+clips. This repository is the native iOS app, which reproduces that algorithm
+exactly in Swift and adds what a phone needs: offline pose tracking, a
+playback and review interface, and a clip library.
+
+## What it does
+
+- **Tracks on device.** Google's MediaPipe Pose Landmarker runs on the phone;
+  no video leaves it and no network is needed.
+- **Counts strokes and stroke rate**, with a stroke timeline under the video
+  that marks each stroke as counted, estimated or worth checking.
+- **Shows live figures during playback.** The count ("6 of 14"), current rate,
+  average, last interval and swim time follow the playhead, including when you
+  scrub backwards or play at 0.25x.
+- **Asks you about the strokes it is unsure of.** Each flagged stroke opens a
+  question ("Two strokes very close together") with the segment looping in slow
+  motion. Every correction can be undone on its own.
+- **Says when not to trust it.** A tracking indicator turns amber or red when
+  the swimmer was lost for too long or the rhythm is too weak, instead of
+  showing a confident wrong number.
+- **Keeps a library** of analysed clips, with edits saved, and exports the raw
+  pose landmarks as JSON.
+
+## How it works
 
 ```
-SwimLab/                 the app (SwiftUI, iOS 17)
-  App/                   SwimLabApp, SwimSession (all screen state), Home, Tracking and
-                         Result screens, theme, copy
-  Extraction/            MediaPipe pose extraction, browser-matching frame converter
-  Library/               ClipStore: saved clips in Application Support/Clips, one
-                         folder each (video, landmarks.json, edits.json, meta.json)
-  Player/  Review/  Charts/  Guide/  Export/
-Packages/AnalysisEngine  the counting engine and its tests
-Tools/                   clip runner, landmark comparison, Swift port of evaluate.mjs
-docs/screenshots/        Simulator screenshots of each feature
+video ──► frames on a 25 fps grid ──► MediaPipe pose (33 landmarks per frame)
+      ──► per-wrist signal: (wrist_y − mid_shoulder_y) / torso_length
+      ──► smoothing ──► stroke period by autocorrelation
+      ──► peak detection, merging left/right peaks the tracker swapped
+      ──► strokes, rate, tracking verdict and flags for review
 ```
 
-## Running it
+- **Signal.** Each wrist's height relative to the shoulders, normalised by
+  torso length so it does not depend on distance from the camera.
+- **Period first, then peaks.** The stroke period is estimated by
+  autocorrelation; peaks must then be at least 0.7 periods apart, so splash
+  and jitter are not counted as strokes.
+- **Label swaps.** MediaPipe swaps left and right wrists as the body rolls, so
+  near-simultaneous peaks from the two wrists are merged into one stroke.
+- **One-arm tracking.** When only one arm is tracked cleanly, each detected
+  event is a whole arm cycle and counts as two strokes, under the conditions in
+  [the engineering notes](docs/engineering-notes.md#doubling-rule).
+- **Tracking gate.** The result is flagged unless a pose is found in at least
+  60% of the swim, the clearer wrist in at least 80% of those frames, with no
+  gap over one second.
 
-Needs Xcode 26 and CocoaPods. The MediaPipe frameworks (about 1.2 GB) are not
-in the repository.
+The engine is a standalone Swift package, [`Packages/AnalysisEngine`](Packages/AnalysisEngine),
+with no UI or MediaPipe dependency, so it is tested on its own.
 
-```bash
-LANG=en_US.UTF-8 pod install
-./build.sh                       # Debug build for the iPhone 17 Pro simulator
-open SwimLab.xcworkspace         # or run from Xcode; open the workspace, not the project
-```
+## Findings
 
-Engine tests, including the golden tests against the web app:
+Porting a counter that already worked in the browser turned out to be a
+measurement problem as much as a coding one.
+
+- **The Swift engine matches the web exactly.** Given the same landmarks, it
+  gives the same counts, stroke times, flags, warnings and tracking verdict,
+  with every number within 1e-6. Golden files exported from the web app check
+  this on 15 cases plus 30 scripted review edits.
+- **Feeding it the same video is harder.** The extractor reproduces the frames
+  the browser hands its tracker: Chromium's frame selection at each grid time,
+  its microsecond truncation, and its own colour conversion, pixel-exact on
+  H.264 video.
+- **The pose tracker amplifies tiny differences.** On byte-identical frames,
+  iOS and the browser agree on landmarks to 0.00004 at frame 0, 0.0017 at
+  frame 1 and 0.05 at frame 2, then lose the swimmer on different frames.
+  MediaPipe carries state between frames, so floating-point differences between
+  WebAssembly and native code grow instead of fading.
+- **So the reference itself is not stable.** The web app's own counts change on
+  4 of 10 clips when the same frames reach it through a canvas instead of a
+  video element, and the same iOS build gives 14 strokes on the iOS 18
+  simulator and 12 on iOS 26.5. iOS matches the web's count on 4 of 10 clips and
+  its warning on 8 of 10. No constant was tuned on iOS to close that gap: the fix
+  is a counter that is robust to tracker noise, not a closer imitation of one
+  noisy run.
+
+Details, numbers and the commands behind each one are in
+[docs/engineering-notes.md](docs/engineering-notes.md).
+
+## Tests
+
+- **Engine** (`Packages/AnalysisEngine`, 35 tests, run in CI): signal pipeline,
+  period estimation and peak detection units, plus the golden tests against the
+  web app.
+- **App** (`SwimLabTests`): the screen state shows exactly what the engine
+  computed; live figures are the same whether you scrub or play; each review
+  correction is one undoable step; a saved clip reopens after a restart with
+  the same result.
 
 ```bash
 cd Packages/AnalysisEngine && swift test
 ```
 
-App-layer regression tests (`SwimLabTests/SessionRegressionTests.swift`):
-the screen state in `SwimSession` must show exactly what the engine computed,
-and the review flow must apply corrections as the engine defines them. They
-guard the UI redesign in `UI_PLAN.md`:
+## Building
+
+Needs Xcode 26 and CocoaPods. The MediaPipe frameworks (about 1.2 GB) are not
+stored in the repository.
 
 ```bash
-xcodebuild -workspace SwimLab.xcworkspace -scheme SwimLab -derivedDataPath build/dd \
-  -destination "platform=iOS Simulator,name=iPhone 17 Pro" -only-testing:SwimLabTests test
+LANG=en_US.UTF-8 pod install
+./build.sh                       # Debug build for the iPhone 17 Pro simulator
+open SwimLab.xcworkspace         # open the workspace, not the project
 ```
 
-Score the hand-labelled clips (same table as `node test/evaluate.mjs`):
+## Repository layout
 
-```bash
-swift run --package-path Tools/Evaluate evaluate ../swimlab-web/test/clips/labels.json
+```
+SwimLab/                 the app (SwiftUI, iOS 17+)
+  App/                   app entry, SwimSession (screen state), Home, Tracking, Result
+  Extraction/            MediaPipe pose extraction, browser-matching frame converter
+  Player/  Review/       playback, timeline, overlay, review sheet
+  Charts/  Library/      rate chart and stroke list; saved clips
+Packages/AnalysisEngine  the counting engine and its tests
+Tools/                   clip runner, landmark comparison, Swift port of the web scorer
+docs/                    engineering notes, design plans, screenshots
 ```
 
-Run the ten clips through the app in a booted Simulator and score what it extracted:
+How the project was planned is in [docs/design](docs/design):
+[PLAN.md](docs/design/PLAN.md) for the port and
+[UI_PLAN.md](docs/design/UI_PLAN.md) for the iPhone interface, with a log of
+each phase as it was built.
 
-```bash
-Tools/run-clips.sh ../swimlab-web/data/clips build/clips
-swift run --package-path Tools/Evaluate evaluate ../swimlab-web/test/clips/labels.json build/clips
-```
+## Limitations and next steps
 
-## Keeping the two apps in agreement
+- **Footage matters.** Counting works best on a steady side view from deck
+  level with one swimmer filling the frame. Broadcast, screen-recorded and
+  distant footage tracks poorly; the app warns rather than guessing.
+- **Freestyle, one length at a time.** Turns, other strokes and multiple
+  swimmers are not handled.
+- **Not yet measured on a physical iPhone.** All timings so far are from the
+  Simulator on a Mac.
+- **Robustness to tracker noise** is the main open problem (see Findings), and
+  belongs in the shared algorithm in swimlab-web.
+- **Swift Package Manager.** MediaPipe's CocoaPods are deprecated; moving to
+  SPM would remove the 1.2 GB install step.
 
-`swimlab-web/test/export-goldens.mjs` (branch `one-sided-doubling`) writes one
-golden file per fixture and clip, plus one per extra landmark file passed to
-it. Regenerate after any change to the web analysis:
+## License
 
-```bash
-F=Packages/AnalysisEngine/Tests/AnalysisEngineTests/Fixtures/web
-node ../swimlab-web/test/export-goldens.mjs $F $F/ios/ios_ben.MOV.json $F/ios/ios_jcc_v2.mov.json
-```
-
-The two extra files are landmarks this app extracted. They are where the
-one-sided doubling rule changes the count, which none of the web clips reach.
-
-Given the same landmarks, the Swift engine matches the web exactly: counts,
-regime, stroke times, flags and ids, warnings and the tracking verdict, and
-every number within 1e-6 (`WebGoldenTests`, 15 cases plus 30 scripted edits).
-
-### Doubling rule
-
-When only one arm is tracked cleanly, each detected event is a whole arm
-cycle and counts as two strokes. The counter doubles when the rhythm is
-periodic and either:
-
-- events are more than 1.8 s apart, or
-- one wrist is tracked in at least 90% of pose frames, the other in at most
-  50%, and events are more than 1.4 s apart.
-
-The second condition was added (swimlab-web `one-sided-doubling`) because the
-first alone flipped `ben.MOV` between 12 and 6 on a 0.12 s difference in
-event spacing between the two apps. It changes no web count.
-
-## Same video in: what matches and what does not
-
-The extractor reproduces what the web app feeds its tracker:
-
-- the 25 fps grid, at full resolution
-- the frame Chromium presents at each grid time, including its rule for
-  trimmed clips (it drops the partial first frame) and its microsecond
-  truncation
-- for 8-bit standard-range video, the browser's own Y'CbCr to RGB conversion
-  (`BrowserFrameConverter`), pixel-exact against canvas pixels on H.264
-
-With the doubling rule above, iOS gives the web's count on 4 of the 10
-clips (`ben.MOV`, `ben2.MOV`, `100.mov`, `50.mov`) and the web's warning on 8.
-Counts still differ on the rest, and no constant was tuned on iOS to hide
-that. The measured cause is MediaPipe's VIDEO-mode tracking, which
-carries state from frame to frame and amplifies tiny numeric differences:
-
-- On one still, iOS and the web give the same landmarks to 0.0001.
-- On a sequence of byte-identical frames, they agree to 0.00004 at frame 0,
-  0.0017 at frame 1 and 0.05 at frame 2, then lose the swimmer on different
-  frames. WebAssembly and iOS arithmetic differ slightly, and the tracker
-  amplifies it.
-- The web app does not reproduce its own counts under the same kind of noise.
-  Fed identical frames through a canvas instead of the `<video>` element, its
-  counts change on 4 of the 10 clips (`jcc_v2` 10 to 6, `evan2` 9 to 10,
-  `yt_short` 11 to 17, `wiffen` 8 to 4).
-- The four pool clips are 10-bit HDR (HLG). The browser tone-maps them with
-  its own curve, which is not reproduced here; those frames differ from the
-  browser's by 9 to 15 grey levels on average.
-
-So the reference counts are not stable to differences far below what a
-viewer can see. Matching them exactly on iOS is not possible by changing the
-iOS side; making the counter robust to this is web work.
-
-Debug builds have hooks for this investigation (`AutoRun.swift`,
-`ExtractionProbe.swift`, `-SwimLabStateless`, `-SwimLabDumpSteps`); none of
-them are in Release builds.
-
-## UI redesign baseline (UI_PLAN.md phase 0, 2026-11-27)
-
-Screenshots of the current UI with `ben.MOV`, default and
-accessibility-extra-large text, are in `docs/screenshots/baseline/`. At the
-largest text size the header breaks words ("Swim-Lab", "Ana-lyze") and the
-stroke count is cut off ("0 /…").
-
-Tracking time for `ben.MOV` (277 frames) through the auto-run path, in the
-Simulator on this Mac. These are Mac timings, not iPhone timings:
-
-| Simulator | Runtime | Tracking | Count |
-|---|---|---|---|
-| iPhone SE (3rd generation) | iOS 18.0 | 6.8 s | 14 |
-| iPhone 17 Pro Max | iOS 26.5 | 11.2 s | 12 |
-
-The same clip and the same build give 14 strokes on the iOS 18 runtime and
-12 on iOS 26.5: the frame-to-frame tracker sensitivity described above, now
-also between OS versions. Not investigated further here.
-
-Still to do for phase 0: the same timing on a physical iPhone (run the Debug
-build from Xcode with `-SwimLabAutoRun ben.MOV` and the clip in the app's
-Documents folder, then read `Documents/AutoRun/ben.MOV.summary.json`).
-
-## Not done
-
-Anything that needs a physical iPhone or a paid developer account: the speed
-measurement and the 720 against 1080 comparison on device (Phase 1), plus
-TestFlight and App Store submission. The app privacy manifest is in place.
-The Photos and Files
-pickers were not exercised in the Simulator; clips were loaded through the
-debug auto-run path, which shares everything after the pick.
-
-MediaPipe's CocoaPods are now marked deprecated in favour of Swift Package
-Manager (`google-ai-edge/mediapipe`). Moving to SPM is a follow-up.
+MIT, see [LICENSE](LICENSE). The bundled MediaPipe model and libraries are
+Google's, under Apache 2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
