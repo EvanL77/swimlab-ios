@@ -1,5 +1,9 @@
 # SwimLab iOS: plan to bring the web app to iPhone
 
+> **Historical document.** This is the plan written on 2026-11-16, before any
+> code. It has been carried out; see the [README](../../README.md) for what was
+> built and [UI_PLAN.md](UI_PLAN.md) for the later UI redesign.
+
 Status: proposal, 2026-11-16. Nothing in this folder is built yet.
 Source of truth for "the web app": `swimlab-web` at commit `803cf41`
 (live metrics, stroke-rate graph, stroke review).

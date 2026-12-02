@@ -1,5 +1,8 @@
 # SwimLab iOS: plan to redo the UI for iPhone
 
+> **Design record.** Kept to show how the UI was planned and built; section 12
+> logs each phase as it landed.
+
 Status: revision 2, approved 2026-11-27. Phases 0 to 6 built; see
 section 12 for progress.
 Scope: the SwiftUI app in `SwimLab/`. The engine (`Packages/AnalysisEngine`),
