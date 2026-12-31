@@ -16,7 +16,10 @@
    "activeWindowS": 1.5,
    "oneSidedMinBestPct": 90,
    "oneSidedMaxOtherPct": 50,
-   "oneSidedMinCycleS": 1.4
+   "oneSidedMinCycleS": 1.4,
+   "leadInMaxCycles": 2,
+   "leadInMinTravel": 0.5,
+   "tailToleranceStrokes": 0.25
   },
   "trackingGate": {
    "minPosePct": 60,
@@ -40,8 +43,10 @@
   "activeWindow": {
    "start": 9,
    "endExclusive": 277,
-   "startMS": 360,
-   "endMS": 11040
+   "startMS": 200,
+   "endMS": 11040,
+   "measuredStartMS": 360,
+   "measuredEndMS": 11040
   },
   "poseFramesInActiveWindow": 233,
   "rawPeakCount": 11,
@@ -662,40 +667,41 @@
   "rateSpm": 62.5,
   "strokeIntervalS": 0.96,
   "cycleRegime": true,
-  "activeStartMS": 360,
+  "activeStartMS": 200,
   "activeEndMS": 11040,
   "strokeTimesMS": [
-   1120,
-   2040,
+   200,
+   1160,
+   2060,
    2960,
    3920,
    4880,
    5900,
    6920,
-   7900,
-   8880,
-   9820,
-   10760,
-   11040
+   8000,
+   9080,
+   9920,
+   10760
   ],
   "events": [
    {
-    "tMS": 1120,
+    "tMS": 1160,
     "contribution": 2,
     "strokeTimesMS": [
-     1120,
-     2040
+     200,
+     1160,
+     2060
     ],
     "peaks": [
-     {
-      "wrist": "l_wrist",
-      "frameIndex": 28,
-      "tMS": 1120
-     },
      {
       "wrist": "r_wrist",
       "frameIndex": 29,
       "tMS": 1160
+     },
+     {
+      "wrist": "l_wrist",
+      "frameIndex": 28,
+      "tMS": 1120
      }
     ]
    },
@@ -744,7 +750,7 @@
     "contribution": 2,
     "strokeTimesMS": [
      6920,
-     7900
+     8000
     ],
     "peaks": [
      {
@@ -760,22 +766,22 @@
     ]
    },
    {
-    "tMS": 8880,
+    "tMS": 9080,
     "contribution": 2,
     "strokeTimesMS": [
-     8880,
-     9820
+     9080,
+     9920
     ],
     "peaks": [
-     {
-      "wrist": "l_wrist",
-      "frameIndex": 222,
-      "tMS": 8880
-     },
      {
       "wrist": "r_wrist",
       "frameIndex": 227,
       "tMS": 9080
+     },
+     {
+      "wrist": "l_wrist",
+      "frameIndex": 222,
+      "tMS": 8880
      }
     ]
    },
@@ -783,8 +789,7 @@
     "tMS": 10760,
     "contribution": 2,
     "strokeTimesMS": [
-     10760,
-     11040
+     10760
     ],
     "peaks": [
      {
@@ -800,43 +805,43 @@
   "points": [
    {
     "tMS": 2960,
-    "intervalS": 0.92,
-    "rateSpm": 65.21739130434783,
-    "smoothedRateSpm": 65.21739130434783,
+    "intervalS": 0.9,
+    "rateSpm": 66.66666666666667,
+    "smoothedRateSpm": 66.66666666666667,
     "afterGap": true
    },
    {
     "tMS": 4880,
     "intervalS": 0.96,
     "rateSpm": 62.5,
-    "smoothedRateSpm": 63.829787234042556,
+    "smoothedRateSpm": 64.51612903225806,
     "afterGap": false
    },
    {
     "tMS": 6920,
     "intervalS": 1.02,
     "rateSpm": 58.8235294117647,
-    "smoothedRateSpm": 62.06896551724138,
+    "smoothedRateSpm": 62.5,
     "afterGap": false
    },
    {
-    "tMS": 8880,
-    "intervalS": 0.98,
-    "rateSpm": 61.224489795918366,
-    "smoothedRateSpm": 60.81081081081081,
+    "tMS": 9080,
+    "intervalS": 1.08,
+    "rateSpm": 55.55555555555555,
+    "smoothedRateSpm": 58.8235294117647,
     "afterGap": false
    },
    {
     "tMS": 10760,
-    "intervalS": 0.94,
-    "rateSpm": 63.829787234042556,
+    "intervalS": 0.84,
+    "rateSpm": 71.42857142857143,
     "smoothedRateSpm": 61.224489795918366,
     "afterGap": false
    }
   ],
-  "variationPct": 3.5694295713869817,
-  "minRateSpm": 60.81081081081081,
-  "maxRateSpm": 65.21739130434783,
+  "variationPct": 8.838834764831848,
+  "minRateSpm": 58.8235294117647,
+  "maxRateSpm": 66.66666666666667,
   "startRateSpm": null,
   "endRateSpm": null,
   "fadePct": null
@@ -860,7 +865,7 @@
    "swimTimeS": 0
   },
   {
-   "timeMS": 250,
+   "timeMS": 199,
    "final": false,
    "strokeCount": 0,
    "rateSpm": null,
@@ -868,628 +873,636 @@
    "swimTimeS": 0
   },
   {
-   "timeMS": 360,
+   "timeMS": 200,
    "final": false,
-   "strokeCount": 0,
+   "strokeCount": 1,
    "rateSpm": null,
    "strokeIntervalS": null,
    "swimTimeS": 0
+  },
+  {
+   "timeMS": 201,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.001
+  },
+  {
+   "timeMS": 250,
+   "final": false,
+   "strokeCount": 1,
+   "rateSpm": null,
+   "strokeIntervalS": null,
+   "swimTimeS": 0.05
   },
   {
    "timeMS": 500,
    "final": false,
-   "strokeCount": 0,
+   "strokeCount": 1,
    "rateSpm": null,
    "strokeIntervalS": null,
-   "swimTimeS": 0.14
+   "swimTimeS": 0.3
   },
   {
    "timeMS": 750,
    "final": false,
-   "strokeCount": 0,
+   "strokeCount": 1,
    "rateSpm": null,
    "strokeIntervalS": null,
-   "swimTimeS": 0.39
+   "swimTimeS": 0.55
   },
   {
    "timeMS": 1000,
    "final": false,
-   "strokeCount": 0,
+   "strokeCount": 1,
    "rateSpm": null,
    "strokeIntervalS": null,
-   "swimTimeS": 0.64
+   "swimTimeS": 0.8
   },
   {
-   "timeMS": 1119,
-   "final": false,
-   "strokeCount": 0,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 0.759
-  },
-  {
-   "timeMS": 1120,
+   "timeMS": 1159,
    "final": false,
    "strokeCount": 1,
    "rateSpm": null,
    "strokeIntervalS": null,
-   "swimTimeS": 0.76
+   "swimTimeS": 0.959
   },
   {
-   "timeMS": 1121,
+   "timeMS": 1160,
    "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 0.761
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 0.96
+  },
+  {
+   "timeMS": 1161,
+   "final": false,
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 0.961
   },
   {
    "timeMS": 1250,
    "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 0.89
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 1.05
   },
   {
    "timeMS": 1500,
    "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 1.14
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 1.3
   },
   {
    "timeMS": 1750,
    "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 1.39
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 1.55
   },
   {
    "timeMS": 2000,
    "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 1.64
+   "strokeCount": 2,
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 1.8
   },
   {
-   "timeMS": 2039,
-   "final": false,
-   "strokeCount": 1,
-   "rateSpm": null,
-   "strokeIntervalS": null,
-   "swimTimeS": 1.679
-  },
-  {
-   "timeMS": 2040,
+   "timeMS": 2059,
    "final": false,
    "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 1.68
+   "rateSpm": 62.5,
+   "strokeIntervalS": 0.96,
+   "swimTimeS": 1.859
   },
   {
-   "timeMS": 2041,
+   "timeMS": 2060,
    "final": false,
-   "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 1.681
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 1.86
+  },
+  {
+   "timeMS": 2061,
+   "final": false,
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 1.861
   },
   {
    "timeMS": 2250,
    "final": false,
-   "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 1.89
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 2.05
   },
   {
    "timeMS": 2500,
    "final": false,
-   "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.14
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 2.3
   },
   {
    "timeMS": 2750,
    "final": false,
-   "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.39
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 2.55
   },
   {
    "timeMS": 2959,
    "final": false,
-   "strokeCount": 2,
-   "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.599
+   "strokeCount": 3,
+   "rateSpm": 64.51612903225806,
+   "strokeIntervalS": 0.9299999999999999,
+   "swimTimeS": 2.759
   },
   {
    "timeMS": 2960,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.6
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 2.76
   },
   {
    "timeMS": 2961,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.601
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 2.761
   },
   {
    "timeMS": 3000,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.64
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 2.8
   },
   {
    "timeMS": 3250,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 2.89
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.05
   },
   {
    "timeMS": 3500,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 3.14
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.3
   },
   {
    "timeMS": 3750,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 3.39
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.55
   },
   {
    "timeMS": 3919,
    "final": false,
-   "strokeCount": 3,
+   "strokeCount": 4,
    "rateSpm": 65.21739130434783,
-   "strokeIntervalS": 0.92,
-   "swimTimeS": 3.559
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.719
   },
   {
    "timeMS": 3920,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 3.56
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.72
   },
   {
    "timeMS": 3921,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 3.561
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.721
   },
   {
    "timeMS": 4000,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 3.64
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 3.8
   },
   {
    "timeMS": 4250,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 3.89
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 4.05
   },
   {
    "timeMS": 4500,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 4.14
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 4.3
   },
   {
    "timeMS": 4750,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 4.39
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 4.55
   },
   {
    "timeMS": 4879,
    "final": false,
-   "strokeCount": 4,
-   "rateSpm": 64.28571428571429,
-   "strokeIntervalS": 0.9333333333333332,
-   "swimTimeS": 4.519
+   "strokeCount": 5,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 4.679
   },
   {
    "timeMS": 4880,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 4.52
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 4.68
   },
   {
    "timeMS": 4881,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 4.521
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 4.681
   },
   {
    "timeMS": 5000,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 4.64
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 4.8
   },
   {
    "timeMS": 5250,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 4.89
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 5.05
   },
   {
    "timeMS": 5500,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 5.14
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 5.3
   },
   {
    "timeMS": 5750,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 5.39
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 5.55
   },
   {
    "timeMS": 5899,
    "final": false,
-   "strokeCount": 5,
-   "rateSpm": 63.38028169014085,
-   "strokeIntervalS": 0.9466666666666667,
-   "swimTimeS": 5.539
+   "strokeCount": 6,
+   "rateSpm": 63.829787234042556,
+   "strokeIntervalS": 0.94,
+   "swimTimeS": 5.699
   },
   {
    "timeMS": 5900,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 5.54
+   "swimTimeS": 5.7
   },
   {
    "timeMS": 5901,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 5.541
+   "swimTimeS": 5.701
   },
   {
    "timeMS": 6000,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 5.64
+   "swimTimeS": 5.8
   },
   {
    "timeMS": 6250,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 5.89
+   "swimTimeS": 6.05
   },
   {
    "timeMS": 6500,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 6.14
+   "swimTimeS": 6.3
   },
   {
    "timeMS": 6750,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 6.39
+   "swimTimeS": 6.55
   },
   {
    "timeMS": 6919,
    "final": false,
-   "strokeCount": 6,
+   "strokeCount": 7,
    "rateSpm": 61.224489795918366,
    "strokeIntervalS": 0.98,
-   "swimTimeS": 6.559
+   "swimTimeS": 6.719
   },
   {
    "timeMS": 6920,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 6.56
+   "swimTimeS": 6.72
   },
   {
    "timeMS": 6921,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 6.561
+   "swimTimeS": 6.721
   },
   {
    "timeMS": 7000,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 6.64
+   "swimTimeS": 6.8
   },
   {
    "timeMS": 7250,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 6.89
+   "swimTimeS": 7.05
   },
   {
    "timeMS": 7500,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 7.14
+   "swimTimeS": 7.3
   },
   {
    "timeMS": 7750,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 7.39
+   "swimTimeS": 7.55
   },
   {
-   "timeMS": 7899,
+   "timeMS": 7999,
    "final": false,
-   "strokeCount": 7,
+   "strokeCount": 8,
    "rateSpm": 60,
    "strokeIntervalS": 1,
-   "swimTimeS": 7.539
-  },
-  {
-   "timeMS": 7900,
-   "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 7.54
-  },
-  {
-   "timeMS": 7901,
-   "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 7.541
+   "swimTimeS": 7.799
   },
   {
    "timeMS": 8000,
    "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 7.64
+   "strokeCount": 9,
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 7.8
+  },
+  {
+   "timeMS": 8001,
+   "final": false,
+   "strokeCount": 9,
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 7.801
   },
   {
    "timeMS": 8250,
    "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 7.89
+   "strokeCount": 9,
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 8.05
   },
   {
    "timeMS": 8500,
    "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 8.14
+   "strokeCount": 9,
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 8.3
   },
   {
    "timeMS": 8750,
    "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 8.39
-  },
-  {
-   "timeMS": 8879,
-   "final": false,
-   "strokeCount": 8,
-   "rateSpm": 59.60264900662252,
-   "strokeIntervalS": 1.0066666666666666,
-   "swimTimeS": 8.519
-  },
-  {
-   "timeMS": 8880,
-   "final": false,
    "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 8.52
-  },
-  {
-   "timeMS": 8881,
-   "final": false,
-   "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 8.521
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 8.55
   },
   {
    "timeMS": 9000,
    "final": false,
    "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 8.64
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 8.8
+  },
+  {
+   "timeMS": 9079,
+   "final": false,
+   "strokeCount": 9,
+   "rateSpm": 57.69230769230769,
+   "strokeIntervalS": 1.04,
+   "swimTimeS": 8.879
+  },
+  {
+   "timeMS": 9080,
+   "final": false,
+   "strokeCount": 10,
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 8.88
+  },
+  {
+   "timeMS": 9081,
+   "final": false,
+   "strokeCount": 10,
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 8.881
   },
   {
    "timeMS": 9250,
    "final": false,
-   "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 8.89
+   "strokeCount": 10,
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 9.05
   },
   {
    "timeMS": 9500,
    "final": false,
-   "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 9.14
+   "strokeCount": 10,
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 9.3
   },
   {
    "timeMS": 9750,
    "final": false,
-   "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 9.39
+   "strokeCount": 10,
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 9.55
   },
   {
-   "timeMS": 9819,
-   "final": false,
-   "strokeCount": 9,
-   "rateSpm": 60.40268456375839,
-   "strokeIntervalS": 0.9933333333333333,
-   "swimTimeS": 9.459
-  },
-  {
-   "timeMS": 9820,
+   "timeMS": 9919,
    "final": false,
    "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 9.46
+   "rateSpm": 56.60377358490566,
+   "strokeIntervalS": 1.06,
+   "swimTimeS": 9.719
   },
   {
-   "timeMS": 9821,
+   "timeMS": 9920,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 9.461
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 9.72
+  },
+  {
+   "timeMS": 9921,
+   "final": false,
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 9.721
   },
   {
    "timeMS": 10000,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 9.64
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 9.8
   },
   {
    "timeMS": 10250,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 9.89
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 10.05
   },
   {
    "timeMS": 10500,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 10.14
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 10.3
   },
   {
    "timeMS": 10750,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 10.39
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 10.55
   },
   {
    "timeMS": 10759,
    "final": false,
-   "strokeCount": 10,
-   "rateSpm": 62.06896551724138,
-   "strokeIntervalS": 0.9666666666666667,
-   "swimTimeS": 10.399
+   "strokeCount": 11,
+   "rateSpm": 60,
+   "strokeIntervalS": 1,
+   "swimTimeS": 10.559
   },
   {
    "timeMS": 10760,
    "final": false,
-   "strokeCount": 11,
-   "rateSpm": 62.93706293706294,
-   "strokeIntervalS": 0.9533333333333333,
-   "swimTimeS": 10.4
+   "strokeCount": 12,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 10.56
   },
   {
    "timeMS": 10761,
    "final": false,
-   "strokeCount": 11,
-   "rateSpm": 62.93706293706294,
-   "strokeIntervalS": 0.9533333333333333,
-   "swimTimeS": 10.401
+   "strokeCount": 12,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 10.561
   },
   {
    "timeMS": 11000,
    "final": false,
-   "strokeCount": 11,
-   "rateSpm": 62.93706293706294,
-   "strokeIntervalS": 0.9533333333333333,
-   "swimTimeS": 10.64
+   "strokeCount": 12,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 10.8
   },
   {
    "timeMS": 11039,
    "final": false,
-   "strokeCount": 11,
-   "rateSpm": 62.93706293706294,
-   "strokeIntervalS": 0.9533333333333333,
-   "swimTimeS": 10.679
+   "strokeCount": 12,
+   "rateSpm": 65.21739130434783,
+   "strokeIntervalS": 0.9199999999999999,
+   "swimTimeS": 10.839
   },
   {
    "timeMS": 11040,
@@ -1497,15 +1510,7 @@
    "strokeCount": 12,
    "rateSpm": 62.5,
    "strokeIntervalS": 0.96,
-   "swimTimeS": 10.68
-  },
-  {
-   "timeMS": 11041,
-   "final": true,
-   "strokeCount": 12,
-   "rateSpm": 62.5,
-   "strokeIntervalS": 0.96,
-   "swimTimeS": 10.68
+   "swimTimeS": 10.84
   },
   {
    "timeMS": 11250,
@@ -1513,7 +1518,7 @@
    "strokeCount": 12,
    "rateSpm": 62.5,
    "strokeIntervalS": 0.96,
-   "swimTimeS": 10.68
+   "swimTimeS": 10.84
   },
   {
    "timeMS": 11500,
@@ -1521,61 +1526,69 @@
    "strokeCount": 12,
    "rateSpm": 62.5,
    "strokeIntervalS": 0.96,
-   "swimTimeS": 10.68
+   "swimTimeS": 10.84
   }
  ],
  "edits": [
   {
    "addedMS": [
-    1580
+    680
    ],
    "removedMS": [
-    6920
+    5900
    ],
    "strokes": {
     "edited": true,
     "strokeCount": 12,
-    "rateSpm": 63.829787234042556,
-    "strokeIntervalS": 0.94,
+    "rateSpm": 66.66666666666667,
+    "strokeIntervalS": 0.9,
     "cycleRegime": true,
-    "activeStartMS": 360,
+    "activeStartMS": 200,
     "activeEndMS": 11040,
     "strokeTimesMS": [
-     1120,
-     1580,
-     2040,
+     200,
+     680,
+     1160,
+     2060,
      2960,
      3920,
      4880,
-     5900,
-     7900,
-     8880,
-     9820,
-     10760,
-     11040
+     6920,
+     8000,
+     9080,
+     9920,
+     10760
     ],
     "events": [
      {
-      "tMS": 1120,
+      "tMS": 200,
       "contribution": 1,
       "strokeTimesMS": [
-       1120
+       200
       ],
       "peaks": []
      },
      {
-      "tMS": 1580,
+      "tMS": 680,
       "contribution": 1,
       "strokeTimesMS": [
-       1580
+       680
       ],
       "peaks": []
      },
      {
-      "tMS": 2040,
+      "tMS": 1160,
       "contribution": 1,
       "strokeTimesMS": [
-       2040
+       1160
+      ],
+      "peaks": []
+     },
+     {
+      "tMS": 2060,
+      "contribution": 1,
+      "strokeTimesMS": [
+       2060
       ],
       "peaks": []
      },
@@ -1604,34 +1617,34 @@
       "peaks": []
      },
      {
-      "tMS": 5900,
+      "tMS": 6920,
       "contribution": 1,
       "strokeTimesMS": [
-       5900
+       6920
       ],
       "peaks": []
      },
      {
-      "tMS": 7900,
+      "tMS": 8000,
       "contribution": 1,
       "strokeTimesMS": [
-       7900
+       8000
       ],
       "peaks": []
      },
      {
-      "tMS": 8880,
+      "tMS": 9080,
       "contribution": 1,
       "strokeTimesMS": [
-       8880
+       9080
       ],
       "peaks": []
      },
      {
-      "tMS": 9820,
+      "tMS": 9920,
       "contribution": 1,
       "strokeTimesMS": [
-       9820
+       9920
       ],
       "peaks": []
      },
@@ -1642,115 +1655,115 @@
        10760
       ],
       "peaks": []
-     },
-     {
-      "tMS": 11040,
-      "contribution": 1,
-      "strokeTimesMS": [
-       11040
-      ],
-      "peaks": []
      }
     ]
    },
    "rate": {
     "points": [
      {
-      "tMS": 1580,
-      "intervalS": 0.46,
-      "rateSpm": 130.43478260869566,
-      "smoothedRateSpm": 130.43478260869566,
+      "tMS": 680,
+      "intervalS": 0.48,
+      "rateSpm": 125,
+      "smoothedRateSpm": 125,
       "afterGap": true
      },
      {
-      "tMS": 2040,
-      "intervalS": 0.46,
-      "rateSpm": 130.43478260869566,
-      "smoothedRateSpm": 130.43478260869566,
+      "tMS": 1160,
+      "intervalS": 0.48,
+      "rateSpm": 125,
+      "smoothedRateSpm": 125,
+      "afterGap": false
+     },
+     {
+      "tMS": 2060,
+      "intervalS": 0.9,
+      "rateSpm": 66.66666666666667,
+      "smoothedRateSpm": 96.7741935483871,
       "afterGap": false
      },
      {
       "tMS": 2960,
-      "intervalS": 0.92,
-      "rateSpm": 65.21739130434783,
-      "smoothedRateSpm": 97.82608695652173,
+      "intervalS": 0.9,
+      "rateSpm": 66.66666666666667,
+      "smoothedRateSpm": 78.94736842105264,
       "afterGap": false
      },
      {
       "tMS": 3920,
       "intervalS": 0.96,
       "rateSpm": 62.5,
-      "smoothedRateSpm": 76.92307692307693,
+      "smoothedRateSpm": 65.21739130434783,
       "afterGap": false
      },
      {
       "tMS": 4880,
       "intervalS": 0.96,
       "rateSpm": 62.5,
-      "smoothedRateSpm": 63.38028169014085,
+      "smoothedRateSpm": 63.829787234042556,
       "afterGap": false
      },
      {
-      "tMS": 5900,
-      "intervalS": 1.02,
-      "rateSpm": 58.8235294117647,
-      "smoothedRateSpm": 61.224489795918366,
-      "afterGap": false
-     },
-     {
-      "tMS": 8880,
-      "intervalS": 0.98,
-      "rateSpm": 61.224489795918366,
-      "smoothedRateSpm": 61.224489795918366,
+      "tMS": 8000,
+      "intervalS": 1.08,
+      "rateSpm": 55.55555555555555,
+      "smoothedRateSpm": 55.55555555555555,
       "afterGap": true
      },
      {
-      "tMS": 9820,
-      "intervalS": 0.94,
-      "rateSpm": 63.829787234042556,
-      "smoothedRateSpm": 62.5,
+      "tMS": 9080,
+      "intervalS": 1.08,
+      "rateSpm": 55.55555555555555,
+      "smoothedRateSpm": 55.55555555555555,
+      "afterGap": false
+     },
+     {
+      "tMS": 9920,
+      "intervalS": 0.84,
+      "rateSpm": 71.42857142857143,
+      "smoothedRateSpm": 60,
       "afterGap": false
      },
      {
       "tMS": 10760,
-      "intervalS": 0.94,
-      "rateSpm": 63.829787234042556,
-      "smoothedRateSpm": 62.93706293706294,
-      "afterGap": false
-     },
-     {
-      "tMS": 11040,
-      "intervalS": 0.28,
-      "rateSpm": 214.28571428571428,
-      "smoothedRateSpm": 83.33333333333333,
+      "intervalS": 0.84,
+      "rateSpm": 71.42857142857143,
+      "smoothedRateSpm": 65.21739130434783,
       "afterGap": false
      }
     ],
-    "variationPct": 33.08369946497438,
-    "minRateSpm": 61.224489795918366,
-    "maxRateSpm": 130.43478260869566,
-    "startRateSpm": 97.82608695652173,
-    "endRateSpm": 83.33333333333333,
-    "fadePct": -14.814814814814813
+    "variationPct": 23.73563316387707,
+    "minRateSpm": 55.55555555555555,
+    "maxRateSpm": 125,
+    "startRateSpm": 96.7741935483871,
+    "endRateSpm": 65.21739130434783,
+    "fadePct": -32.608695652173914
    },
    "flags": [
     {
-     "id": "short:1580",
+     "id": "short:680",
      "kind": "short",
-     "tMS": 1580,
+     "tMS": 680,
      "removeMS": [
-      1580
+      680
      ]
     },
     {
-     "id": "gap:5900:7900",
+     "id": "short:1160",
+     "kind": "short",
+     "tMS": 1160,
+     "removeMS": [
+      1160
+     ]
+    },
+    {
+     "id": "gap:4880:6920",
      "kind": "gap",
-     "tMS": 6900,
-     "startMS": 5900,
-     "endMS": 7900,
+     "tMS": 5900,
+     "startMS": 4880,
+     "endMS": 6920,
      "missing": 1,
      "suggestedMS": [
-      6900
+      5900
      ]
     }
    ],
@@ -1772,7 +1785,7 @@
      "swimTimeS": 0
     },
     {
-     "timeMS": 250,
+     "timeMS": 199,
      "final": false,
      "strokeCount": 0,
      "rateSpm": null,
@@ -1780,708 +1793,716 @@
      "swimTimeS": 0
     },
     {
-     "timeMS": 360,
+     "timeMS": 200,
      "final": false,
-     "strokeCount": 0,
+     "strokeCount": 1,
      "rateSpm": null,
      "strokeIntervalS": null,
      "swimTimeS": 0
+    },
+    {
+     "timeMS": 201,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.001
+    },
+    {
+     "timeMS": 250,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.05
     },
     {
      "timeMS": 500,
      "final": false,
-     "strokeCount": 0,
+     "strokeCount": 1,
      "rateSpm": null,
      "strokeIntervalS": null,
-     "swimTimeS": 0.14
+     "swimTimeS": 0.3
+    },
+    {
+     "timeMS": 679,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.479
+    },
+    {
+     "timeMS": 680,
+     "final": false,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.48
+    },
+    {
+     "timeMS": 681,
+     "final": false,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.481
     },
     {
      "timeMS": 750,
      "final": false,
-     "strokeCount": 0,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.39
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.55
     },
     {
      "timeMS": 1000,
      "final": false,
-     "strokeCount": 0,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.64
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.8
     },
     {
-     "timeMS": 1119,
+     "timeMS": 1159,
      "final": false,
-     "strokeCount": 0,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.759
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.959
     },
     {
-     "timeMS": 1120,
+     "timeMS": 1160,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.76
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.96
     },
     {
-     "timeMS": 1121,
+     "timeMS": 1161,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.761
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.961
     },
     {
      "timeMS": 1250,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 0.89
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.05
     },
     {
      "timeMS": 1500,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.14
-    },
-    {
-     "timeMS": 1579,
-     "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.219
-    },
-    {
-     "timeMS": 1580,
-     "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.22
-    },
-    {
-     "timeMS": 1581,
-     "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.221
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.3
     },
     {
      "timeMS": 1750,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.39
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.55
     },
     {
      "timeMS": 2000,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.64
+     "strokeCount": 3,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.8
     },
     {
-     "timeMS": 2039,
-     "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.679
-    },
-    {
-     "timeMS": 2040,
+     "timeMS": 2059,
      "final": false,
      "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.68
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.859
     },
     {
-     "timeMS": 2041,
+     "timeMS": 2060,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.681
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 1.86
+    },
+    {
+     "timeMS": 2061,
+     "final": false,
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 1.861
     },
     {
      "timeMS": 2250,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.89
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 2.05
     },
     {
      "timeMS": 2500,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 2.14
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 2.3
     },
     {
      "timeMS": 2750,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 2.39
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 2.55
     },
     {
      "timeMS": 2959,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 2.599
+     "strokeCount": 4,
+     "rateSpm": 96.7741935483871,
+     "strokeIntervalS": 0.62,
+     "swimTimeS": 2.759
     },
     {
      "timeMS": 2960,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 2.6
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 2.76
     },
     {
      "timeMS": 2961,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 2.601
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 2.761
     },
     {
      "timeMS": 3000,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 2.64
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 2.8
     },
     {
      "timeMS": 3250,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 2.89
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 3.05
     },
     {
      "timeMS": 3500,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 3.14
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 3.3
     },
     {
      "timeMS": 3750,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 3.39
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 3.55
     },
     {
      "timeMS": 3919,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 97.82608695652173,
-     "strokeIntervalS": 0.6133333333333334,
-     "swimTimeS": 3.559
+     "strokeCount": 5,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
+     "swimTimeS": 3.719
     },
     {
      "timeMS": 3920,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 3.56
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 3.72
     },
     {
      "timeMS": 3921,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 3.561
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 3.721
     },
     {
      "timeMS": 4000,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 3.64
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 3.8
     },
     {
      "timeMS": 4250,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 3.89
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 4.05
     },
     {
      "timeMS": 4500,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 4.14
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 4.3
     },
     {
      "timeMS": 4750,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 4.39
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 4.55
     },
     {
      "timeMS": 4879,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
-     "swimTimeS": 4.519
+     "strokeCount": 6,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 4.679
     },
     {
      "timeMS": 4880,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 4.52
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 4.68
     },
     {
      "timeMS": 4881,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 4.521
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 4.681
     },
     {
      "timeMS": 5000,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 4.64
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 4.8
     },
     {
      "timeMS": 5250,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 4.89
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 5.05
     },
     {
      "timeMS": 5500,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 5.14
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 5.3
     },
     {
      "timeMS": 5750,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 5.39
-    },
-    {
-     "timeMS": 5899,
-     "final": false,
-     "strokeCount": 6,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 5.539
-    },
-    {
-     "timeMS": 5900,
-     "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.54
-    },
-    {
-     "timeMS": 5901,
-     "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.541
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 5.55
     },
     {
      "timeMS": 6000,
      "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.64
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 5.8
     },
     {
      "timeMS": 6250,
      "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.89
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.05
     },
     {
      "timeMS": 6500,
      "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 6.14
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.3
     },
     {
      "timeMS": 6750,
      "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 6.39
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.55
+    },
+    {
+     "timeMS": 6919,
+     "final": false,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.719
+    },
+    {
+     "timeMS": 6920,
+     "final": false,
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.72
+    },
+    {
+     "timeMS": 6921,
+     "final": false,
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.721
     },
     {
      "timeMS": 7000,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 6.64
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.8
     },
     {
      "timeMS": 7250,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 6.89
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 7.05
     },
     {
      "timeMS": 7500,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.14
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 7.3
     },
     {
      "timeMS": 7750,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.39
+     "strokeCount": 8,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 7.55
     },
     {
-     "timeMS": 7899,
-     "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.539
-    },
-    {
-     "timeMS": 7900,
+     "timeMS": 7999,
      "final": false,
      "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.54
-    },
-    {
-     "timeMS": 7901,
-     "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.541
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 7.799
     },
     {
      "timeMS": 8000,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.64
+     "strokeCount": 9,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 7.8
+    },
+    {
+     "timeMS": 8001,
+     "final": false,
+     "strokeCount": 9,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 7.801
     },
     {
      "timeMS": 8250,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.89
+     "strokeCount": 9,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.05
     },
     {
      "timeMS": 8500,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 8.14
+     "strokeCount": 9,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.3
     },
     {
      "timeMS": 8750,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 8.39
-    },
-    {
-     "timeMS": 8879,
-     "final": false,
-     "strokeCount": 8,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 8.519
-    },
-    {
-     "timeMS": 8880,
-     "final": false,
      "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.52
-    },
-    {
-     "timeMS": 8881,
-     "final": false,
-     "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.521
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.55
     },
     {
      "timeMS": 9000,
      "final": false,
      "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.64
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.8
+    },
+    {
+     "timeMS": 9079,
+     "final": false,
+     "strokeCount": 9,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.879
+    },
+    {
+     "timeMS": 9080,
+     "final": false,
+     "strokeCount": 10,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 8.88
+    },
+    {
+     "timeMS": 9081,
+     "final": false,
+     "strokeCount": 10,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 8.881
     },
     {
      "timeMS": 9250,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.89
+     "strokeCount": 10,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 9.05
     },
     {
      "timeMS": 9500,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 9.14
+     "strokeCount": 10,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 9.3
     },
     {
      "timeMS": 9750,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 9.39
+     "strokeCount": 10,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 9.55
     },
     {
-     "timeMS": 9819,
-     "final": false,
-     "strokeCount": 9,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 9.459
-    },
-    {
-     "timeMS": 9820,
+     "timeMS": 9919,
      "final": false,
      "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.46
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 9.719
     },
     {
-     "timeMS": 9821,
+     "timeMS": 9920,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.461
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 9.72
+    },
+    {
+     "timeMS": 9921,
+     "final": false,
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 9.721
     },
     {
      "timeMS": 10000,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.64
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 9.8
     },
     {
      "timeMS": 10250,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.89
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 10.05
     },
     {
      "timeMS": 10500,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 10.14
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 10.3
     },
     {
      "timeMS": 10750,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 10.39
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 10.55
     },
     {
      "timeMS": 10759,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 10.399
+     "strokeCount": 11,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 10.559
     },
     {
      "timeMS": 10760,
      "final": false,
-     "strokeCount": 11,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
-     "swimTimeS": 10.4
+     "strokeCount": 12,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 10.56
     },
     {
      "timeMS": 10761,
      "final": false,
-     "strokeCount": 11,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
-     "swimTimeS": 10.401
+     "strokeCount": 12,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 10.561
     },
     {
      "timeMS": 11000,
      "final": false,
-     "strokeCount": 11,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
-     "swimTimeS": 10.64
+     "strokeCount": 12,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 10.8
     },
     {
      "timeMS": 11039,
      "final": false,
-     "strokeCount": 11,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
-     "swimTimeS": 10.679
+     "strokeCount": 12,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
+     "swimTimeS": 10.839
     },
     {
      "timeMS": 11040,
      "final": true,
      "strokeCount": 12,
-     "rateSpm": 63.829787234042556,
-     "strokeIntervalS": 0.94,
-     "swimTimeS": 10.68
-    },
-    {
-     "timeMS": 11041,
-     "final": true,
-     "strokeCount": 12,
-     "rateSpm": 63.829787234042556,
-     "strokeIntervalS": 0.94,
-     "swimTimeS": 10.68
+     "rateSpm": 66.66666666666667,
+     "strokeIntervalS": 0.9,
+     "swimTimeS": 10.84
     },
     {
      "timeMS": 11250,
      "final": true,
      "strokeCount": 12,
-     "rateSpm": 63.829787234042556,
-     "strokeIntervalS": 0.94,
-     "swimTimeS": 10.68
+     "rateSpm": 66.66666666666667,
+     "strokeIntervalS": 0.9,
+     "swimTimeS": 10.84
     },
     {
      "timeMS": 11500,
      "final": true,
      "strokeCount": 12,
-     "rateSpm": 63.829787234042556,
-     "strokeIntervalS": 0.94,
-     "swimTimeS": 10.68
+     "rateSpm": 66.66666666666667,
+     "strokeIntervalS": 0.9,
+     "swimTimeS": 10.84
     }
    ]
   },
   {
    "addedMS": [
-    1580,
+    680,
     12040
    ],
    "removedMS": [
-    6920,
-    1120
+    5900,
+    200
    ],
    "strokes": {
     "edited": true,
     "strokeCount": 12,
-    "rateSpm": 63.15789473684211,
-    "strokeIntervalS": 0.95,
+    "rateSpm": 64.51612903225806,
+    "strokeIntervalS": 0.9299999999999999,
     "cycleRegime": true,
     "activeStartMS": 360,
     "activeEndMS": 12040,
     "strokeTimesMS": [
-     1580,
-     2040,
+     680,
+     1160,
+     2060,
      2960,
      3920,
      4880,
-     5900,
-     7900,
-     8880,
-     9820,
+     6920,
+     8000,
+     9080,
+     9920,
      10760,
-     11040,
      12040
     ],
     "events": [
      {
-      "tMS": 1580,
+      "tMS": 680,
       "contribution": 1,
       "strokeTimesMS": [
-       1580
+       680
       ],
       "peaks": []
      },
      {
-      "tMS": 2040,
+      "tMS": 1160,
       "contribution": 1,
       "strokeTimesMS": [
-       2040
+       1160
+      ],
+      "peaks": []
+     },
+     {
+      "tMS": 2060,
+      "contribution": 1,
+      "strokeTimesMS": [
+       2060
       ],
       "peaks": []
      },
@@ -2510,34 +2531,34 @@
       "peaks": []
      },
      {
-      "tMS": 5900,
+      "tMS": 6920,
       "contribution": 1,
       "strokeTimesMS": [
-       5900
+       6920
       ],
       "peaks": []
      },
      {
-      "tMS": 7900,
+      "tMS": 8000,
       "contribution": 1,
       "strokeTimesMS": [
-       7900
+       8000
       ],
       "peaks": []
      },
      {
-      "tMS": 8880,
+      "tMS": 9080,
       "contribution": 1,
       "strokeTimesMS": [
-       8880
+       9080
       ],
       "peaks": []
      },
      {
-      "tMS": 9820,
+      "tMS": 9920,
       "contribution": 1,
       "strokeTimesMS": [
-       9820
+       9920
       ],
       "peaks": []
      },
@@ -2546,14 +2567,6 @@
       "contribution": 1,
       "strokeTimesMS": [
        10760
-      ],
-      "peaks": []
-     },
-     {
-      "tMS": 11040,
-      "contribution": 1,
-      "strokeTimesMS": [
-       11040
       ],
       "peaks": []
      },
@@ -2570,93 +2583,101 @@
    "rate": {
     "points": [
      {
-      "tMS": 2040,
-      "intervalS": 0.46,
-      "rateSpm": 130.43478260869566,
-      "smoothedRateSpm": 130.43478260869566,
+      "tMS": 1160,
+      "intervalS": 0.48,
+      "rateSpm": 125,
+      "smoothedRateSpm": 125,
       "afterGap": true
      },
      {
+      "tMS": 2060,
+      "intervalS": 0.9,
+      "rateSpm": 66.66666666666667,
+      "smoothedRateSpm": 86.95652173913044,
+      "afterGap": false
+     },
+     {
       "tMS": 2960,
-      "intervalS": 0.92,
-      "rateSpm": 65.21739130434783,
-      "smoothedRateSpm": 86.95652173913042,
+      "intervalS": 0.9,
+      "rateSpm": 66.66666666666667,
+      "smoothedRateSpm": 78.94736842105264,
       "afterGap": false
      },
      {
       "tMS": 3920,
       "intervalS": 0.96,
       "rateSpm": 62.5,
-      "smoothedRateSpm": 76.92307692307693,
+      "smoothedRateSpm": 65.21739130434783,
       "afterGap": false
      },
      {
       "tMS": 4880,
       "intervalS": 0.96,
       "rateSpm": 62.5,
-      "smoothedRateSpm": 63.38028169014085,
+      "smoothedRateSpm": 63.829787234042556,
       "afterGap": false
      },
      {
-      "tMS": 5900,
-      "intervalS": 1.02,
-      "rateSpm": 58.8235294117647,
-      "smoothedRateSpm": 61.224489795918366,
-      "afterGap": false
-     },
-     {
-      "tMS": 8880,
-      "intervalS": 0.98,
-      "rateSpm": 61.224489795918366,
-      "smoothedRateSpm": 61.224489795918366,
+      "tMS": 8000,
+      "intervalS": 1.08,
+      "rateSpm": 55.55555555555555,
+      "smoothedRateSpm": 55.55555555555555,
       "afterGap": true
      },
      {
-      "tMS": 9820,
-      "intervalS": 0.94,
-      "rateSpm": 63.829787234042556,
-      "smoothedRateSpm": 62.5,
+      "tMS": 9080,
+      "intervalS": 1.08,
+      "rateSpm": 55.55555555555555,
+      "smoothedRateSpm": 55.55555555555555,
+      "afterGap": false
+     },
+     {
+      "tMS": 9920,
+      "intervalS": 0.84,
+      "rateSpm": 71.42857142857143,
+      "smoothedRateSpm": 60,
       "afterGap": false
      },
      {
       "tMS": 10760,
-      "intervalS": 0.94,
-      "rateSpm": 63.829787234042556,
-      "smoothedRateSpm": 62.93706293706294,
-      "afterGap": false
-     },
-     {
-      "tMS": 11040,
-      "intervalS": 0.28,
-      "rateSpm": 214.28571428571428,
-      "smoothedRateSpm": 83.33333333333333,
+      "intervalS": 0.84,
+      "rateSpm": 71.42857142857143,
+      "smoothedRateSpm": 65.21739130434783,
       "afterGap": false
      },
      {
       "tMS": 12040,
-      "intervalS": 1,
-      "rateSpm": 60,
-      "smoothedRateSpm": 81.0810810810811,
+      "intervalS": 1.28,
+      "rateSpm": 46.875,
+      "smoothedRateSpm": 60.81081081081081,
       "afterGap": false
      }
     ],
-    "variationPct": 28.722188146141903,
-    "minRateSpm": 61.224489795918366,
-    "maxRateSpm": 130.43478260869566,
-    "startRateSpm": 76.92307692307693,
-    "endRateSpm": 81.0810810810811,
-    "fadePct": 5.405405405405417
+    "variationPct": 21.182768548073938,
+    "minRateSpm": 55.55555555555555,
+    "maxRateSpm": 125,
+    "startRateSpm": 78.94736842105264,
+    "endRateSpm": 60.81081081081081,
+    "fadePct": -22.972972972972993
    },
    "flags": [
     {
-     "id": "gap:5900:7900",
+     "id": "short:1160",
+     "kind": "short",
+     "tMS": 1160,
+     "removeMS": [
+      1160
+     ]
+    },
+    {
+     "id": "gap:4880:6920",
      "kind": "gap",
-     "tMS": 6900,
-     "startMS": 5900,
-     "endMS": 7900,
+     "tMS": 5900,
+     "startMS": 4880,
+     "endMS": 6920,
      "missing": 1,
      "suggestedMS": [
-      6900
+      5900
      ]
     }
    ],
@@ -2702,9 +2723,33 @@
      "swimTimeS": 0.14
     },
     {
-     "timeMS": 750,
+     "timeMS": 679,
      "final": false,
      "strokeCount": 0,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.319
+    },
+    {
+     "timeMS": 680,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.32
+    },
+    {
+     "timeMS": 681,
+     "final": false,
+     "strokeCount": 1,
+     "rateSpm": null,
+     "strokeIntervalS": null,
+     "swimTimeS": 0.321
+    },
+    {
+     "timeMS": 750,
+     "final": false,
+     "strokeCount": 1,
      "rateSpm": null,
      "strokeIntervalS": null,
      "swimTimeS": 0.39
@@ -2712,633 +2757,601 @@
     {
      "timeMS": 1000,
      "final": false,
-     "strokeCount": 0,
+     "strokeCount": 1,
      "rateSpm": null,
      "strokeIntervalS": null,
      "swimTimeS": 0.64
     },
     {
-     "timeMS": 1250,
+     "timeMS": 1159,
      "final": false,
-     "strokeCount": 0,
+     "strokeCount": 1,
      "rateSpm": null,
      "strokeIntervalS": null,
+     "swimTimeS": 0.799
+    },
+    {
+     "timeMS": 1160,
+     "final": false,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.8
+    },
+    {
+     "timeMS": 1161,
+     "final": false,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 0.801
+    },
+    {
+     "timeMS": 1250,
+     "final": false,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
      "swimTimeS": 0.89
     },
     {
      "timeMS": 1500,
      "final": false,
-     "strokeCount": 0,
-     "rateSpm": null,
-     "strokeIntervalS": null,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
      "swimTimeS": 1.14
-    },
-    {
-     "timeMS": 1579,
-     "final": false,
-     "strokeCount": 0,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.219
-    },
-    {
-     "timeMS": 1580,
-     "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.22
-    },
-    {
-     "timeMS": 1581,
-     "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.221
     },
     {
      "timeMS": 1750,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
      "swimTimeS": 1.39
     },
     {
      "timeMS": 2000,
      "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
+     "strokeCount": 2,
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
      "swimTimeS": 1.64
     },
     {
-     "timeMS": 2039,
-     "final": false,
-     "strokeCount": 1,
-     "rateSpm": null,
-     "strokeIntervalS": null,
-     "swimTimeS": 1.679
-    },
-    {
-     "timeMS": 2040,
+     "timeMS": 2059,
      "final": false,
      "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.68
+     "rateSpm": 125,
+     "strokeIntervalS": 0.48,
+     "swimTimeS": 1.699
     },
     {
-     "timeMS": 2041,
+     "timeMS": 2060,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
-     "swimTimeS": 1.681
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
+     "swimTimeS": 1.7
+    },
+    {
+     "timeMS": 2061,
+     "final": false,
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
+     "swimTimeS": 1.701
     },
     {
      "timeMS": 2250,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
      "swimTimeS": 1.89
     },
     {
      "timeMS": 2500,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
      "swimTimeS": 2.14
     },
     {
      "timeMS": 2750,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
      "swimTimeS": 2.39
     },
     {
      "timeMS": 2959,
      "final": false,
-     "strokeCount": 2,
-     "rateSpm": 130.43478260869566,
-     "strokeIntervalS": 0.46,
+     "strokeCount": 3,
+     "rateSpm": 86.95652173913044,
+     "strokeIntervalS": 0.69,
      "swimTimeS": 2.599
     },
     {
      "timeMS": 2960,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 2.6
     },
     {
      "timeMS": 2961,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 2.601
     },
     {
      "timeMS": 3000,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 2.64
     },
     {
      "timeMS": 3250,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 2.89
     },
     {
      "timeMS": 3500,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 3.14
     },
     {
      "timeMS": 3750,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 3.39
     },
     {
      "timeMS": 3919,
      "final": false,
-     "strokeCount": 3,
-     "rateSpm": 86.95652173913042,
-     "strokeIntervalS": 0.6900000000000001,
+     "strokeCount": 4,
+     "rateSpm": 78.94736842105262,
+     "strokeIntervalS": 0.7600000000000001,
      "swimTimeS": 3.559
     },
     {
      "timeMS": 3920,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 3.56
     },
     {
      "timeMS": 3921,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 3.561
     },
     {
      "timeMS": 4000,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 3.64
     },
     {
      "timeMS": 4250,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 3.89
     },
     {
      "timeMS": 4500,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 4.14
     },
     {
      "timeMS": 4750,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 4.39
     },
     {
      "timeMS": 4879,
      "final": false,
-     "strokeCount": 4,
-     "rateSpm": 76.92307692307693,
-     "strokeIntervalS": 0.7799999999999999,
+     "strokeCount": 5,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 4.519
     },
     {
      "timeMS": 4880,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 4.52
     },
     {
      "timeMS": 4881,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 4.521
     },
     {
      "timeMS": 5000,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 4.64
     },
     {
      "timeMS": 5250,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 4.89
     },
     {
      "timeMS": 5500,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 5.14
     },
     {
      "timeMS": 5750,
      "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 5.39
-    },
-    {
-     "timeMS": 5899,
-     "final": false,
-     "strokeCount": 5,
-     "rateSpm": 63.38028169014085,
-     "strokeIntervalS": 0.9466666666666667,
-     "swimTimeS": 5.539
-    },
-    {
-     "timeMS": 5900,
-     "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.54
-    },
-    {
-     "timeMS": 5901,
-     "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 5.541
     },
     {
      "timeMS": 6000,
      "final": false,
      "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 5.64
     },
     {
      "timeMS": 6250,
      "final": false,
      "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 5.89
     },
     {
      "timeMS": 6500,
      "final": false,
      "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 6.14
     },
     {
      "timeMS": 6750,
      "final": false,
      "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 6.39
+    },
+    {
+     "timeMS": 6919,
+     "final": false,
+     "strokeCount": 6,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.559
+    },
+    {
+     "timeMS": 6920,
+     "final": false,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.56
+    },
+    {
+     "timeMS": 6921,
+     "final": false,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 6.561
     },
     {
      "timeMS": 7000,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 6.64
     },
     {
      "timeMS": 7250,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 6.89
     },
     {
      "timeMS": 7500,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 7.14
     },
     {
      "timeMS": 7750,
      "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 7,
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
      "swimTimeS": 7.39
     },
     {
-     "timeMS": 7899,
-     "final": false,
-     "strokeCount": 6,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.539
-    },
-    {
-     "timeMS": 7900,
+     "timeMS": 7999,
      "final": false,
      "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.54
-    },
-    {
-     "timeMS": 7901,
-     "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 7.541
+     "rateSpm": 63.829787234042556,
+     "strokeIntervalS": 0.94,
+     "swimTimeS": 7.639
     },
     {
      "timeMS": 8000,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 7.64
+    },
+    {
+     "timeMS": 8001,
+     "final": false,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 7.641
     },
     {
      "timeMS": 8250,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 7.89
     },
     {
      "timeMS": 8500,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 8.14
     },
     {
      "timeMS": 8750,
      "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 8.39
-    },
-    {
-     "timeMS": 8879,
-     "final": false,
-     "strokeCount": 7,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 8.519
-    },
-    {
-     "timeMS": 8880,
-     "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.52
-    },
-    {
-     "timeMS": 8881,
-     "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 8.521
     },
     {
      "timeMS": 9000,
      "final": false,
      "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 8.64
+    },
+    {
+     "timeMS": 9079,
+     "final": false,
+     "strokeCount": 8,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 8.719
+    },
+    {
+     "timeMS": 9080,
+     "final": false,
+     "strokeCount": 9,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 8.72
+    },
+    {
+     "timeMS": 9081,
+     "final": false,
+     "strokeCount": 9,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 8.721
     },
     {
      "timeMS": 9250,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
+     "strokeCount": 9,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
      "swimTimeS": 8.89
     },
     {
      "timeMS": 9500,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
+     "strokeCount": 9,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
      "swimTimeS": 9.14
     },
     {
      "timeMS": 9750,
      "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
+     "strokeCount": 9,
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
      "swimTimeS": 9.39
     },
     {
-     "timeMS": 9819,
-     "final": false,
-     "strokeCount": 8,
-     "rateSpm": 60.81081081081081,
-     "strokeIntervalS": 0.9866666666666667,
-     "swimTimeS": 9.459
-    },
-    {
-     "timeMS": 9820,
+     "timeMS": 9919,
      "final": false,
      "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.46
+     "rateSpm": 57.69230769230769,
+     "strokeIntervalS": 1.04,
+     "swimTimeS": 9.559
     },
     {
-     "timeMS": 9821,
+     "timeMS": 9920,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
-     "swimTimeS": 9.461
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 9.56
+    },
+    {
+     "timeMS": 9921,
+     "final": false,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
+     "swimTimeS": 9.561
     },
     {
      "timeMS": 10000,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 9.64
     },
     {
      "timeMS": 10250,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 9.89
     },
     {
      "timeMS": 10500,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 10.14
     },
     {
      "timeMS": 10750,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 10.39
     },
     {
      "timeMS": 10759,
      "final": false,
-     "strokeCount": 9,
-     "rateSpm": 61.224489795918366,
-     "strokeIntervalS": 0.98,
+     "strokeCount": 10,
+     "rateSpm": 60,
+     "strokeIntervalS": 1,
      "swimTimeS": 10.399
     },
     {
      "timeMS": 10760,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
+     "strokeCount": 11,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 10.4
     },
     {
      "timeMS": 10761,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
+     "strokeCount": 11,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 10.401
     },
     {
      "timeMS": 11000,
      "final": false,
-     "strokeCount": 10,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
+     "strokeCount": 11,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 10.64
-    },
-    {
-     "timeMS": 11039,
-     "final": false,
-     "strokeCount": 10,
-     "rateSpm": 62.93706293706294,
-     "strokeIntervalS": 0.9533333333333333,
-     "swimTimeS": 10.679
-    },
-    {
-     "timeMS": 11040,
-     "final": false,
-     "strokeCount": 11,
-     "rateSpm": 83.33333333333333,
-     "strokeIntervalS": 0.7200000000000001,
-     "swimTimeS": 10.68
-    },
-    {
-     "timeMS": 11041,
-     "final": false,
-     "strokeCount": 11,
-     "rateSpm": 83.33333333333333,
-     "strokeIntervalS": 0.7200000000000001,
-     "swimTimeS": 10.681
     },
     {
      "timeMS": 11250,
      "final": false,
      "strokeCount": 11,
-     "rateSpm": 83.33333333333333,
-     "strokeIntervalS": 0.7200000000000001,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 10.89
     },
     {
      "timeMS": 11500,
      "final": false,
      "strokeCount": 11,
-     "rateSpm": 83.33333333333333,
-     "strokeIntervalS": 0.7200000000000001,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 11.14
     },
     {
      "timeMS": 12039,
      "final": false,
      "strokeCount": 11,
-     "rateSpm": 83.33333333333333,
-     "strokeIntervalS": 0.7200000000000001,
+     "rateSpm": 65.21739130434783,
+     "strokeIntervalS": 0.9199999999999999,
      "swimTimeS": 11.679
     },
     {
      "timeMS": 12040,
      "final": true,
      "strokeCount": 12,
-     "rateSpm": 63.15789473684211,
-     "strokeIntervalS": 0.95,
+     "rateSpm": 64.51612903225806,
+     "strokeIntervalS": 0.9299999999999999,
      "swimTimeS": 11.68
     },
     {
      "timeMS": 12041,
      "final": true,
      "strokeCount": 12,
-     "rateSpm": 63.15789473684211,
-     "strokeIntervalS": 0.95,
+     "rateSpm": 64.51612903225806,
+     "strokeIntervalS": 0.9299999999999999,
      "swimTimeS": 11.68
     }
    ]

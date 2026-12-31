@@ -372,6 +372,20 @@ final class SwimSession {
                 recountNotice = loaded.meta.engineVersion == ClipStore.engineVersion
                     ? "Recounted: \(loaded.meta.savedCount) when saved, \(count) now."
                     : "Recounted with a newer version: \(loaded.meta.savedCount) when saved, \(count) now."
+            }
+            // Corrections are tied to stroke times, which a new engine can move.
+            if !history.isEmpty, loaded.meta.engineVersion != ClipStore.engineVersion {
+                recountNotice = [recountNotice ?? "Recounted with a newer version.", "Your earlier corrections may no longer line up, so check them."]
+                    .joined(separator: " ")
+            }
+            if loaded.historyWasUnreadable {
+                recountNotice = [recountNotice, "Your earlier corrections couldn't be read, so they aren't applied. The file was kept."]
+                    .compactMap { $0 }
+                    .joined(separator: " ")
+            }
+            // A new engine can move strokes, and so the rate and the checks
+            // the list shows, without changing the count.
+            if count != loaded.meta.savedCount || loaded.meta.engineVersion != ClipStore.engineVersion {
                 persist()
             }
         } catch {
@@ -484,7 +498,7 @@ final class SwimSession {
         // Whole milliseconds, rounded down so a stroke added at the playhead
         // is already counted there.
         let time = time.rounded(.down)
-        guard !strokes.strokeTimesMS.contains(time) else { return }
+        guard !StrokeEdits.hasStroke(near: time, in: strokes.strokeTimesMS) else { return }
         record(.add([time]), atMS: time, fromReview: false)
     }
 

@@ -150,6 +150,64 @@ import Testing
         #expect(ClipStore(root: root).clips.first?.savedCount == count)
     }
 
+    @Test func correctionsFromAnOlderEngineAskForACheck() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        session.adopt(try SessionRegressionTests.cases[0].load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        correct(session)
+        #expect(!session.history.isEmpty)
+
+        let file = store.folder(for: id).appending(path: "meta.json")
+        var meta = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        meta["engineVersion"] = 1
+        try JSONSerialization.data(withJSONObject: meta).write(to: file)
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(try #require(reopened.recountNotice).contains("corrections may no longer line up"))
+        // Asked once: the clip is saved with the current engine.
+        let again = SwimSession(store: ClipStore(root: root))
+        again.open(id)
+        #expect(again.recountNotice == nil)
+    }
+
+    @Test func removingAStrokeAlsoDropsAnOldAddHiddenByIt() {
+        let add = Correction(id: 0, action: .add([2010]), atMS: 2010, fromReview: false)
+        let remove = Correction(id: 1, action: .remove([1990]), atMS: 1990, fromReview: false)
+        #expect(Correction.totals(of: [add, remove]).addedMS.isEmpty)
+        #expect(Correction.totals(of: [add, remove]).removedMS == [1990])
+        // The same when the counter's own stroke is at that very moment.
+        let same = Correction(id: 1, action: .remove([2010]), atMS: 2010, fromReview: false)
+        #expect(Correction.totals(of: [add, same]).addedMS.isEmpty)
+        #expect(Correction.totals(of: [add, same]).removedMS == [2010])
+        // Put back a little later on purpose, it stays.
+        #expect(Correction.totals(of: [remove, add]).addedMS == [2010])
+    }
+
+    @Test func unreadableCorrectionsAreKeptNotOverwritten() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        session.adopt(try SessionRegressionTests.cases[0].load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        let folder = store.folder(for: id)
+        let damaged = Data("not corrections".utf8)
+        try damaged.write(to: folder.appending(path: "edits.json"))
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(reopened.clipScreen == .result)
+        #expect(try #require(reopened.recountNotice).contains("couldn't be read"))
+        reopened.addStroke(atMS: 100_000)
+        let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("edits-unreadable") }
+        #expect(kept.count == 1)
+        #expect(try Data(contentsOf: folder.appending(path: try #require(kept.first))) == damaged)
+    }
+
     @Test func aFailedSaveStillShowsTheResult() throws {
         // A file where the library folder should be: nothing can be saved.
         let root = temporaryRoot()

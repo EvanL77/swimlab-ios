@@ -97,7 +97,7 @@ struct TrackingSection: View {
 
             Rectangle().fill(Color.line).frame(height: 1).padding(.top, 20)
 
-            Text(Copy.trackingNote(strokes: strokes))
+            Text(Copy.trackingNote(base))
                 .font(.footnote)
                 .foregroundStyle(Color.secondaryText)
                 .padding(.top, 16)
@@ -150,11 +150,12 @@ struct TrackingSection: View {
         for flag in session.flags where flag.kind != .gap { doubtful.formUnion(flag.removeMS) }
         var counted = 0
         return strokes.events.enumerated().map { index, event in
-            counted += event.contribution
+            let first = counted + 1
+            counted += event.strokeTimesMS.count
             return StrokeTick(
                 id: index,
                 tMS: event.tMS,
-                label: event.contribution == 2 ? "\(counted - 1)–\(counted)" : "\(counted)",
+                label: counted > first ? "\(first)–\(counted)" : "\(counted)",
                 flagged: event.strokeTimesMS.contains { doubtful.contains($0) }
             )
         }

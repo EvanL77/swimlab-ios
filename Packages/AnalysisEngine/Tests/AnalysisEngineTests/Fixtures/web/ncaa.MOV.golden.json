@@ -16,7 +16,10 @@
    "activeWindowS": 1.5,
    "oneSidedMinBestPct": 90,
    "oneSidedMaxOtherPct": 50,
-   "oneSidedMinCycleS": 1.4
+   "oneSidedMinCycleS": 1.4,
+   "leadInMaxCycles": 2,
+   "leadInMinTravel": 0.5,
+   "tailToleranceStrokes": 0.25
   },
   "trackingGate": {
    "minPosePct": 60,
@@ -41,7 +44,9 @@
    "start": 0,
    "endExclusive": 110,
    "startMS": 0,
-   "endMS": 4360
+   "endMS": 4360,
+   "measuredStartMS": 0,
+   "measuredEndMS": 4360
   },
   "poseFramesInActiveWindow": 48,
   "rawPeakCount": 5,

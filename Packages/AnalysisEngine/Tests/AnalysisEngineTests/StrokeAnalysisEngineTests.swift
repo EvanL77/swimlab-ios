@@ -264,12 +264,8 @@ final class StrokeAnalysisEngineTests: XCTestCase {
                 accuracy: tolerance,
                 context: "\(filename) stroke interval"
             )
-            assertOptionalDouble(
-                result.metrics.strokeIntervalSeconds,
-                equals: diagnostic.strokeIntervalSeconds,
-                accuracy: tolerance,
-                context: "\(filename) result stroke interval"
-            )
+            // One-sided clips re-measure the interval from the tracked arm
+            // alone; the rate tolerance below covers it.
 
             XCTAssertLessThanOrEqual(
                 abs(result.metrics.strokeCount - expected.strokeCount),
@@ -285,7 +281,7 @@ final class StrokeAnalysisEngineTests: XCTestCase {
             )
             XCTAssertEqual(
                 result.metrics.strokeCount,
-                result.mergedEvents.reduce(0) { $0 + $1.strokeContribution },
+                result.strokes.strokeTimesMS.count,
                 filename
             )
             assertPercentDifference(
@@ -301,6 +297,50 @@ final class StrokeAnalysisEngineTests: XCTestCase {
                 context: "\(filename) period"
             )
         }
+    }
+
+    /// The same made-up clip as swimlab-web's test: the near (left) wrist is
+    /// deepest at 1, 3 ... 13 s but untracked before 2 s, the far wrist adds
+    /// one stray peak at 8 s, and the clip ends before a stroke at 14 s.
+    func testOneSidedStrokesComeFromTheTrackedArm() throws {
+        func clip(inViewFromS: Double, still: Bool = false) -> [LandmarkFrame] {
+            (0..<340).map { index in
+                let t = Double(index) / 25
+                func point(_ x: Double, _ y: Double) -> PoseLandmark { PoseLandmark(x: x, y: y, visibility: 0.99) }
+                let hidden = PoseLandmark(x: 0.5, y: 0.5, visibility: 0.1)
+                // Along the body the arm swings a full torso length each way.
+                let near = PoseLandmark(
+                    x: 0.4 + 0.2 * sin(.pi * t),
+                    y: 0.45 - 0.08 * cos(.pi * t),
+                    visibility: t < 2 ? 0.1 : 0.99
+                )
+                let landmarks: [LandmarkName: PoseLandmark] = [
+                    .leftShoulder: point(0.4, 0.4),
+                    .rightShoulder: point(0.41, 0.4),
+                    .leftHip: point(0.6, 0.42),
+                    .rightHip: point(0.61, 0.42),
+                    .leftWrist: t < 2 && still ? hidden : near,
+                    .rightWrist: t > 7.4 && t < 8.6 ? point(0.3, 0.45 + 0.08 * cos(.pi * (t - 8))) : hidden,
+                ]
+                return LandmarkFrame(tMS: Int((t * 1000).rounded()), landmarks: t < inViewFromS ? nil : landmarks)
+            }
+        }
+
+        let result = try StrokeAnalysisEngine().analyze(frames: clip(inViewFromS: 0), fps: 25)
+        XCTAssertTrue(result.cycleRegime)
+        XCTAssertFalse(result.trace.right.peakIndices.isEmpty, "the stray peak is really there")
+        XCTAssertEqual(result.strokes.events.map(\.tMS), [3000, 5000, 7000, 9000, 11000, 13000])
+        XCTAssertEqual(result.strokes.strokeTimesMS, (0...13).map { Double($0) * 1000 })
+        XCTAssertEqual(result.metrics.strokeCount, 14)
+        XCTAssertEqual(try XCTUnwrap(result.strokes.rateSpm), 60, accuracy: 1e-9)
+        XCTAssertEqual(result.strokes.activeStartMS, 0)
+
+        // No swimmer in view, no strokes.
+        let late = try StrokeAnalysisEngine().analyze(frames: clip(inViewFromS: 1.5), fps: 25)
+        XCTAssertEqual(late.strokes.strokeTimesMS.first, 2000)
+        // In view but with the arm still until 2 s: nothing before it moves.
+        let waiting = try StrokeAnalysisEngine().analyze(frames: clip(inViewFromS: 0, still: true), fps: 25)
+        XCTAssertEqual(waiting.strokes.strokeTimesMS.first, 2000)
     }
 
     func testEmptyInputIsRejected() {
@@ -321,6 +361,60 @@ final class StrokeAnalysisEngineTests: XCTestCase {
             ) { error in
                 XCTAssertEqual(error as? AnalysisError, .invalidFrameRate)
             }
+        }
+    }
+
+    /// Mirrors the web app's test: one arm, wrist peaks every 1.6 s, the far
+    /// wrist seen in the first 40% of the clip only.
+    func testOneSidedTrackingDoublesEventsBetween1400And1800MS() throws {
+        func point(_ x: Double, _ y: Double) -> PoseLandmark { PoseLandmark(x: x, y: y, visibility: 0.99) }
+        func clip(bothArms: Bool) -> [LandmarkFrame] {
+            (0..<375).map { index in
+                let t = Double(index) / 25.0
+                let wrist = point(0.3, 0.45 + 0.08 * sin(2 * .pi * t / 1.6))
+                let landmarks: [LandmarkName: PoseLandmark] = [
+                    .leftShoulder: point(0.4, 0.4),
+                    .rightShoulder: point(0.41, 0.4),
+                    .leftHip: point(0.6, 0.42),
+                    .rightHip: point(0.61, 0.42),
+                    .leftWrist: wrist,
+                    .rightWrist: bothArms || index < 150 ? wrist : PoseLandmark(x: 0.5, y: 0.5, visibility: 0.1),
+                ]
+                return LandmarkFrame(tMS: Int((t * 1000).rounded()), landmarks: landmarks)
+            }
+        }
+        // The near arm takes the other label over its peak at 3.6 s. Coming back
+        // at 4 s it leaves a false peak at the edge; at 4.2 s it leaves none.
+        let hidden = PoseLandmark(x: 0.5, y: 0.5, visibility: 0.1)
+        for toMS in [4000, 4200] {
+            let swapped = clip(bothArms: false).prefix(315).map { frame in
+                var landmarks = frame.landmarks!
+                let near = landmarks[.leftWrist]!
+                let swap = frame.tMS >= 3200 && frame.tMS < toMS
+                landmarks[.leftWrist] = swap ? hidden : near
+                landmarks[.rightWrist] = swap ? near : hidden
+                return LandmarkFrame(tMS: frame.tMS, landmarks: landmarks)
+            }
+            let kept = try StrokeAnalysisEngine().analyze(frames: swapped, fps: 25).strokes
+            XCTAssertEqual(kept.strokeCount, 16, "back at \(toMS)")
+            XCTAssertEqual(kept.events.map(\.tMS), [400, 2000, 3600, 5200, 6800, 8400, 10000, 11600], "back at \(toMS)")
+        }
+
+        let one = try StrokeAnalysisEngine().analyze(frames: clip(bothArms: false), fps: 25)
+        XCTAssertTrue(one.cycleRegime)
+        XCTAssertEqual(one.strokes.strokeCount, 18)
+        XCTAssertFalse(try StrokeAnalysisEngine().analyze(frames: clip(bothArms: true), fps: 25).cycleRegime)
+    }
+
+    func testUnusableLeadInSettingsAreRejected() {
+        let frame = LandmarkFrame(tMS: 0, landmarks: nil)
+        for configuration in [
+            AnalysisConfiguration(leadInMaximumCycles: .max),
+            AnalysisConfiguration(leadInMaximumCycles: -1),
+            AnalysisConfiguration(leadInMinimumTravel: .nan),
+            AnalysisConfiguration(tailToleranceStrokes: .infinity),
+        ] {
+            XCTAssertThrowsError(try StrokeAnalysisEngine(configuration: configuration).analyze(frames: [frame], fps: 25))
         }
     }
 
@@ -510,5 +604,57 @@ final class StrokeAnalysisEngineTests: XCTestCase {
             file: file,
             line: line
         )
+    }
+
+    /// Mirrors the web app's test of the same behaviour.
+    func testOneSidedClipKeepsToTheTrackedArmsRhythm() throws {
+        // Near wrist deepest at 1, 3 ... 13 s. In the dropout clip it vanishes
+        // from 5.4 to 6.2 s and comes back mid-descent, so 6.2 s looks like a peak.
+        let hidden = PoseLandmark(x: 0.5, y: 0.5, visibility: 0.1)
+        func point(_ x: Double, _ y: Double) -> PoseLandmark { PoseLandmark(x: x, y: y, visibility: 0.99) }
+        func clip(dropout: Bool, strays: [Double], flat: Bool = false) -> [LandmarkFrame] {
+            (0..<350).map { index in
+                let t = Double(index) / 25.0
+                let bump = dropout && t >= 6.2 && t < 6.6 ? 0.35 * (6.6 - t) : 0
+                let stray = strays.first { abs(t - $0) < 0.5 }
+                let landmarks: [LandmarkName: PoseLandmark] = [
+                    .leftShoulder: point(0.4, 0.4),
+                    .rightShoulder: point(0.41, 0.4),
+                    .leftHip: point(0.6, 0.42),
+                    .rightHip: point(0.61, 0.42),
+                    .leftWrist: point(0.4 + 0.2 * sin(.pi * t), flat ? 0.45 : 0.45 - 0.08 * cos(.pi * t) + bump),
+                    .rightWrist: stray.map { point(0.3, 0.45 + 0.08 * cos(.pi * (t - $0))) } ?? hidden,
+                ]
+                return LandmarkFrame(
+                    tMS: Int((t * 1000).rounded()),
+                    landmarks: dropout && t > 5.4 && t < 6.2 ? nil : landmarks
+                )
+            }
+        }
+        let engine = StrokeAnalysisEngine()
+        for frames in [clip(dropout: true, strays: [4, 8, 12]), clip(dropout: false, strays: [4, 8, 12])] {
+            let strokes = try engine.analyze(frames: frames, fps: 25).strokes
+            XCTAssertEqual(strokes.events.map(\.tMS), [1000, 3000, 5000, 7000, 9000, 11000, 13000])
+        }
+        // Two tracked peaks set the rhythm, wherever the far arm's stray is, if any.
+        for strays in [[], [2.0], [4.0]] {
+            let short = Array(clip(dropout: false, strays: strays)[5..<120])
+            XCTAssertEqual(try engine.analyze(frames: short, fps: 25).strokes.strokeTimesMS, [1000, 2000, 3000, 4000], "strays \(strays)")
+        }
+        // A dropout peak must not hide the doubling on a short clip either.
+        let cropped = Array(clip(dropout: true, strays: [4, 8, 12])[50..<215])
+        XCTAssertEqual(try engine.analyze(frames: cropped, fps: 25).strokes.events.map(\.tMS), [3000, 5000, 7000])
+        // A tracked arm with no rhythm of its own does not borrow the other's.
+        let sparse = clip(dropout: false, strays: [1, 3, 5, 7, 9, 11, 13], flat: true).map { frame in
+            let t = Double(frame.tMS) / 1000
+            let off = [1.0, 7, 13].map { abs(t - $0) }.min()!
+            var landmarks = frame.landmarks!
+            landmarks[.leftWrist] = point(landmarks[.leftWrist]!.x, 0.45 + (off < 0.5 ? 0.08 * cos(.pi * off) : 0))
+            return LandmarkFrame(tMS: frame.tMS, landmarks: landmarks)
+        }
+        XCTAssertEqual(try engine.analyze(frames: sparse, fps: 25).strokes.strokeCount, 14)
+        // No peak at all from the tracked arm: the other arm's events still count.
+        let flat = clip(dropout: false, strays: [1, 3, 5, 7, 9, 11, 13], flat: true)
+        XCTAssertEqual(try engine.analyze(frames: flat, fps: 25).strokes.strokeCount, 14)
     }
 }

@@ -37,7 +37,8 @@ struct Correction: Identifiable, Equatable, Codable {
 
     /// What a history adds up to, in the form the engine's edit call and the
     /// flag filter take. Removing a stroke that an earlier entry added
-    /// cancels the add, as on the web.
+    /// cancels the add. A newer counter may since have found that stroke by
+    /// itself, there or close by, so its own is taken out too.
     struct Totals: Equatable {
         var addedMS: [Double] = []
         var removedMS: [Double] = []
@@ -53,11 +54,8 @@ struct Correction: Identifiable, Equatable, Codable {
                 totals.addedMS.append(contentsOf: times)
             case .remove(let times):
                 for time in times {
-                    if let index = totals.addedMS.firstIndex(of: time) {
-                        totals.addedMS.remove(at: index)
-                    } else {
-                        totals.removedMS.append(time)
-                    }
+                    totals.removedMS.append(time)
+                    totals.addedMS.removeAll { StrokeEdits.hasStroke(near: $0, in: [time]) }
                 }
             case .keep(let flagID, let times):
                 totals.dismissed.insert(flagID)
