@@ -29,21 +29,36 @@ struct Correction: Identifiable, Equatable, Codable {
         case .add(let times):
             times.count == 1 ? "Added a stroke" : "Added \(times.count) strokes"
         case .remove(let times):
-            times.count == 1 ? "Removed a stroke" : "Removed \(times.count) strokes"
+            Self.strokeCount(times) == 1 ? "Removed a stroke" : "Removed \(Self.strokeCount(times)) strokes"
         case .keep(_, let times):
             times.isEmpty ? "None missing" : times.count == 1 ? "Kept a stroke" : "Kept \(times.count) strokes"
         }
     }
 
+    /// Times this close together are one stroke on screen.
+    private static func strokeCount(_ times: [Double]) -> Int {
+        var shown: [Double] = []
+        for time in times where !StrokeEdits.hasStroke(near: time, in: shown) { shown.append(time) }
+        return shown.count
+    }
+
     /// What a history adds up to, in the form the engine's edit call and the
     /// flag filter take. Removing a stroke that an earlier entry added
-    /// cancels the add. A newer counter may since have found that stroke by
-    /// itself, there or close by, so its own is taken out too.
+    /// cancels the add, as on the web.
     struct Totals: Equatable {
         var addedMS: [Double] = []
         var removedMS: [Double] = []
         var dismissed: Set<String> = []
         var keptMS: [Double] = []
+    }
+
+    /// The times to record when the swimmer removes the strokes shown at
+    /// `times`. An older add can be hidden by a stroke a newer counter found in
+    /// the same place; it is cancelled too, or it would show up instead.
+    static func removal(of times: [Double], base: [Double], addedMS: [Double]) -> [Double] {
+        times.flatMap { time in
+            addedMS.filter { StrokeEdits.hasStroke(near: $0, in: [time]) } + (base.contains(time) ? [time] : [])
+        }
     }
 
     static func totals(of history: [Correction]) -> Totals {
@@ -54,8 +69,11 @@ struct Correction: Identifiable, Equatable, Codable {
                 totals.addedMS.append(contentsOf: times)
             case .remove(let times):
                 for time in times {
-                    totals.removedMS.append(time)
-                    totals.addedMS.removeAll { StrokeEdits.hasStroke(near: $0, in: [time]) }
+                    if let index = totals.addedMS.firstIndex(of: time) {
+                        totals.addedMS.remove(at: index)
+                    } else {
+                        totals.removedMS.append(time)
+                    }
                 }
             case .keep(let flagID, let times):
                 totals.dismissed.insert(flagID)

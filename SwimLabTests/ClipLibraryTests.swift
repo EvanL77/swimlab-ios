@@ -174,17 +174,38 @@ import Testing
         #expect(again.recountNotice == nil)
     }
 
-    @Test func removingAStrokeAlsoDropsAnOldAddHiddenByIt() {
-        let add = Correction(id: 0, action: .add([2010]), atMS: 2010, fromReview: false)
-        let remove = Correction(id: 1, action: .remove([1990]), atMS: 1990, fromReview: false)
-        #expect(Correction.totals(of: [add, remove]).addedMS.isEmpty)
-        #expect(Correction.totals(of: [add, remove]).removedMS == [1990])
-        // The same when the counter's own stroke is at that very moment.
-        let same = Correction(id: 1, action: .remove([2010]), atMS: 2010, fromReview: false)
-        #expect(Correction.totals(of: [add, same]).addedMS.isEmpty)
-        #expect(Correction.totals(of: [add, same]).removedMS == [2010])
-        // Put back a little later on purpose, it stays.
-        #expect(Correction.totals(of: [remove, add]).addedMS == [2010])
+    /// An old add at the very time of a stroke the counter now finds (1020),
+    /// and one close to it (the counter's is at 1990).
+    @Test(arguments: [(1020.0, 1020.0), (2010.0, 1990.0)])
+    func removingAStrokeAlsoDropsAnOldAddHiddenByIt(added: Double, shown: Double) throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        let testCase = try #require(SessionRegressionTests.cases.first { $0.golden == "extra_ios_ben.MOV" })
+        session.adopt(try testCase.load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        let old = Correction(id: 0, action: .add([added]), atMS: added, fromReview: false)
+        try store.saveEdits(of: id, history: [old], count: 13, averageRateSpm: nil, review: .none)
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(reopened.strokes?.strokeCount == 12)
+        reopened.removeStroke(atMS: shown)
+        #expect(reopened.strokes?.strokeCount == 11)
+        let latest = try #require(reopened.history.last)
+        #expect(latest.label == "Removed a stroke")
+        reopened.undo(latest)
+        #expect(reopened.strokes?.strokeCount == 12)
+    }
+
+    @Test func anOldRemovalOnlyTakesBackItsOwnAdd() {
+        // Adds under 100 ms apart were possible, and one could then be removed.
+        let adds = Correction(id: 0, action: .add([2760, 2800]), atMS: 2760, fromReview: false)
+        let remove = Correction(id: 1, action: .remove([2800]), atMS: 2800, fromReview: true)
+        let totals = Correction.totals(of: [adds, remove])
+        #expect(totals.addedMS == [2760])
+        #expect(totals.removedMS.isEmpty)
     }
 
     @Test func unreadableCorrectionsAreKeptNotOverwritten() throws {

@@ -400,6 +400,21 @@ final class StrokeAnalysisEngineTests: XCTestCase {
             XCTAssertEqual(kept.events.map(\.tMS), [400, 2000, 3600, 5200, 6800, 8400, 10000, 11600], "back at \(toMS)")
         }
 
+        // The rate comes from the corrected times: peaks 2 s apart, one of them swapped.
+        let body = clip(bothArms: false)[0].landmarks!
+        let short = (0..<140).map { index in
+            let t = Double(index) / 25.0
+            let near = point(0.3, 0.45 + 0.08 * sin(.pi * (t - 0.02)))
+            let swap = t >= 4.16 && t < 4.72
+            var landmarks = body
+            landmarks[.leftWrist] = swap ? hidden : near
+            landmarks[.rightWrist] = swap ? near : hidden
+            return LandmarkFrame(tMS: Int((t * 1000).rounded()), landmarks: landmarks)
+        }
+        let corrected = try StrokeAnalysisEngine().analyze(frames: short, fps: 25).strokes
+        XCTAssertEqual(corrected.events.map(\.tMS), [520, 2520, 4520])
+        XCTAssertEqual(try XCTUnwrap(corrected.rateSpm), 60, accuracy: 1e-9)
+
         let one = try StrokeAnalysisEngine().analyze(frames: clip(bothArms: false), fps: 25)
         XCTAssertTrue(one.cycleRegime)
         XCTAssertEqual(one.strokes.strokeCount, 18)

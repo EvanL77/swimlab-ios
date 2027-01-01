@@ -459,6 +459,10 @@ final class SwimSession {
         reviewIndex = min(reviewIndex, max(0, flags.count - 1))
     }
 
+    private func removal(of times: [Double]) -> Correction.Action {
+        .remove(Correction.removal(of: times, base: analysis?.base.strokes.strokeTimesMS ?? [], addedMS: addedMS))
+    }
+
     private func record(_ action: Correction.Action, atMS: Double, fromReview: Bool) {
         history.append(Correction(id: nextCorrectionID, action: action, atMS: atMS, fromReview: fromReview))
         nextCorrectionID += 1
@@ -504,7 +508,7 @@ final class SwimSession {
 
     func removeStroke(atMS time: Double) {
         guard let strokes, strokes.strokeTimesMS.contains(time) else { return }
-        record(.remove([time]), atMS: time, fromReview: false)
+        record(removal(of: [time]), atMS: time, fromReview: false)
     }
 
     func addStrokeAtPlayhead() {
@@ -583,7 +587,7 @@ final class SwimSession {
         case (.gap, false):
             record(.keep(flagID: flag.id, timesMS: []), atMS: flag.tMS, fromReview: true)
         case (_, false):
-            record(.remove(flag.removeMS), atMS: flag.tMS, fromReview: true)
+            record(removal(of: flag.removeMS), atMS: flag.tMS, fromReview: true)
         case (_, true):
             record(.keep(flagID: flag.id, timesMS: flag.removeMS), atMS: flag.tMS, fromReview: true)
         }

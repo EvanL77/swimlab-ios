@@ -119,8 +119,7 @@ import Testing
         ]
         let totals = Correction.totals(of: history)
         #expect(totals.addedMS == [1000])
-        // 2000 too, in case the counter has since found that stroke itself.
-        #expect(totals.removedMS == [2000, 3000])
+        #expect(totals.removedMS == [3000])
         #expect(totals.dismissed == ["weak:4000"])
         #expect(totals.keptMS == [4000])
     }

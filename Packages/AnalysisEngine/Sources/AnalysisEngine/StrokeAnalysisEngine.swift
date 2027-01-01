@@ -249,7 +249,7 @@ public struct StrokeAnalysisEngine: Sendable {
                 intervalSeconds: armInterval
             )
         }
-        let measuredInterval = oneArm ? armInterval : observedInterval
+        let measuredInterval = oneArm ? eventInterval(eventPeaks) : observedInterval
         let strokeInterval = measuredInterval.map { $0 / Double(contribution) }
 
         // Per-stroke timestamps for a live counter. An event's own peak is one
