@@ -20,8 +20,8 @@ F=Packages/AnalysisEngine/Tests/AnalysisEngineTests/Fixtures/web
 node ../swimlab-web/test/export-goldens.mjs $F $F/ios/ios_ben.MOV.json $F/ios/ios_jcc_v2.mov.json
 ```
 
-The two extra files are landmarks this app extracted. They are where the
-one-sided doubling rule changes the count, which none of the web clips reach.
+The two extra files are landmarks this app extracted. They cover
+the differences in tracking between the two apps.
 
 Given the same landmarks, the Swift engine matches the web exactly: counts,
 regime, stroke times, flags and ids, warnings and the tracking verdict, and
@@ -41,6 +41,42 @@ The second condition was added because the first alone flipped `ben.MOV`
 between 12 and 6 on a 0.12 s difference in event spacing between the two
 apps. It changes no web count.
 
+### Placing strokes when one arm is tracked
+
+When a clip meets the 90%/50% one-sided condition and its events are doubled,
+a stroke's time comes from the tracked arm:
+
+- An event needs a peak from the tracked wrist. A stray peak from the other
+  one used to add a whole two-stroke cycle. The exception is a label swap: the
+  other wrist's peak counts if the tracked wrist has no signal there and the
+  peak lands on its rhythm.
+- Events closer than 0.7 of that arm's own period are thinned to the higher
+  peak. The first frame after a dropout can look like a peak: `jcc_v2.mov` had
+  one at 4.40 s, worth two strokes. The period is measured with dropouts left
+  in place, because closing them up shortens it.
+- Only then is the interval that decides on doubling measured, on the events
+  that are left.
+- The other arm's stroke goes at the midpoint to the next event. After the
+  last event it is counted only if the swim lasts that long, give or take a
+  quarter of a stroke (`tailToleranceStrokes`).
+- The tracked arm needs a rhythm of its own: a period and at least two peaks.
+  Without one, every event counts as before. So the far arm's strays can still
+  change the count on clips of a few seconds, too short to show that rhythm,
+  and through the active window, which is found from both wrists.
+- The rhythm is carried back before the first peak for as long as a swimmer is
+  in view and the arm is moving, at most two arm cycles (`leadInMaxCycles`,
+  `leadInMinTravel`). These strokes are estimates and are drawn as such.
+
+`ben.MOV` showed why the count alone is not enough. It read 12, the right
+number, but missed the first three strokes and invented three later ones.
+Every stroke is now within about 0.25 s of the hand entry seen in the video.
+
+The cost: carrying the rhythm back can add a stroke just before the first real
+one. `jcc_v2.mov` reads 11 on both sets of landmarks, against a hand count of
+10. Dropping the first estimate when the hand starts in front of the shoulder
+gives 10, but it was rejected: with three clips cropped to start at many
+different points, exact counts fell from 132 to 114 of 161.
+
 ## Same video in: what matches and what does not
 
 The extractor reproduces what the web app feeds its tracker:
@@ -52,8 +88,8 @@ The extractor reproduces what the web app feeds its tracker:
 - for 8-bit standard-range video, the browser's own Y'CbCr to RGB conversion
   (`BrowserFrameConverter`), pixel-exact against canvas pixels on H.264
 
-With the doubling rule above, iOS gives the web's count on 4 of the 10
-clips (`ben.MOV`, `ben2.MOV`, `100.mov`, `50.mov`) and the web's warning on 8.
+With the rules above, iOS gives the web's count on 5 of the 10 clips
+(`ben.MOV`, `ben2.MOV`, `jcc_v2.mov`, `100.mov`, `50.mov`) and the web's warning on 8.
 Counts still differ on the rest, and no constant was tuned on iOS to hide
 that. The measured cause is MediaPipe's VIDEO-mode tracking, which
 carries state from frame to frame and amplifies tiny numeric differences:

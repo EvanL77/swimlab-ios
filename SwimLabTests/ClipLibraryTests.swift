@@ -150,6 +150,85 @@ import Testing
         #expect(ClipStore(root: root).clips.first?.savedCount == count)
     }
 
+    @Test func correctionsFromAnOlderEngineAskForACheck() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        session.adopt(try SessionRegressionTests.cases[0].load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        correct(session)
+        #expect(!session.history.isEmpty)
+
+        let file = store.folder(for: id).appending(path: "meta.json")
+        var meta = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        meta["engineVersion"] = 1
+        try JSONSerialization.data(withJSONObject: meta).write(to: file)
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(try #require(reopened.recountNotice).contains("corrections may no longer line up"))
+        // Asked once: the clip is saved with the current engine.
+        let again = SwimSession(store: ClipStore(root: root))
+        again.open(id)
+        #expect(again.recountNotice == nil)
+    }
+
+    /// An old add at the very time of a stroke the counter now finds (1020),
+    /// and one close to it (the counter's is at 1990).
+    @Test(arguments: [(1020.0, 1020.0), (2010.0, 1990.0)])
+    func removingAStrokeAlsoDropsAnOldAddHiddenByIt(added: Double, shown: Double) throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        let testCase = try #require(SessionRegressionTests.cases.first { $0.golden == "extra_ios_ben.MOV" })
+        session.adopt(try testCase.load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        let old = Correction(id: 0, action: .add([added]), atMS: added, fromReview: false)
+        try store.saveEdits(of: id, history: [old], count: 13, averageRateSpm: nil, review: .none)
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(reopened.strokes?.strokeCount == 12)
+        reopened.removeStroke(atMS: shown)
+        #expect(reopened.strokes?.strokeCount == 11)
+        let latest = try #require(reopened.history.last)
+        #expect(latest.label == "Removed a stroke")
+        reopened.undo(latest)
+        #expect(reopened.strokes?.strokeCount == 12)
+    }
+
+    @Test func anOldRemovalOnlyTakesBackItsOwnAdd() {
+        // Adds under 100 ms apart were possible, and one could then be removed.
+        let adds = Correction(id: 0, action: .add([2760, 2800]), atMS: 2760, fromReview: false)
+        let remove = Correction(id: 1, action: .remove([2800]), atMS: 2800, fromReview: true)
+        let totals = Correction.totals(of: [adds, remove])
+        #expect(totals.addedMS == [2760])
+        #expect(totals.removedMS.isEmpty)
+    }
+
+    @Test func unreadableCorrectionsAreKeptNotOverwritten() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ClipStore(root: root)
+        let session = SwimSession(store: store)
+        session.adopt(try SessionRegressionTests.cases[0].load().analysis, videoAt: try fakeVideo(named: "clip"))
+        let id = try #require(session.clipID)
+        let folder = store.folder(for: id)
+        let damaged = Data("not corrections".utf8)
+        try damaged.write(to: folder.appending(path: "edits.json"))
+
+        let reopened = SwimSession(store: ClipStore(root: root))
+        reopened.open(id)
+        #expect(reopened.clipScreen == .result)
+        #expect(try #require(reopened.recountNotice).contains("couldn't be read"))
+        reopened.addStroke(atMS: 100_000)
+        let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("edits-unreadable") }
+        #expect(kept.count == 1)
+        #expect(try Data(contentsOf: folder.appending(path: try #require(kept.first))) == damaged)
+    }
+
     @Test func aFailedSaveStillShowsTheResult() throws {
         // A file where the library folder should be: nothing can be saved.
         let root = temporaryRoot()

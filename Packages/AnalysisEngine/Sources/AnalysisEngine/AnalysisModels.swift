@@ -23,8 +23,9 @@ public struct ObservedPeak: Equatable, Hashable, Sendable {
 /// One physical event after grouping near-coincident left/right peaks.
 ///
 /// Events contribute one stroke normally and two when one-arm tracking has
-/// established a trustworthy full-cycle regime. Count is therefore the sum of
-/// `strokeContribution`, never merely the number of merged events.
+/// established a trustworthy full-cycle regime. These are the raw groups: with
+/// one arm tracked, `StrokeSet` drops events the tracked arm had no part in
+/// and places the strokes, so take the count from there.
 public struct MergedEvent: Equatable, Sendable {
     public let observedPeaks: [ObservedPeak]
     public let strokeContribution: Int
@@ -185,6 +186,8 @@ public struct StrokeSet: Equatable, Sendable {
     public let cycleRegime: Bool
     public let activeStartMS: Double
     public let activeEndMS: Double
+    /// Where tracking starts: `activeStartMS` without lead-in strokes.
+    public let measuredStartMS: Double
 
     public init(
         edited: Bool,
@@ -195,7 +198,8 @@ public struct StrokeSet: Equatable, Sendable {
         rateSpm: Double?,
         cycleRegime: Bool,
         activeStartMS: Double,
-        activeEndMS: Double
+        activeEndMS: Double,
+        measuredStartMS: Double
     ) {
         self.edited = edited
         self.strokeCount = strokeCount
@@ -206,6 +210,7 @@ public struct StrokeSet: Equatable, Sendable {
         self.cycleRegime = cycleRegime
         self.activeStartMS = activeStartMS
         self.activeEndMS = activeEndMS
+        self.measuredStartMS = measuredStartMS
     }
 }
 

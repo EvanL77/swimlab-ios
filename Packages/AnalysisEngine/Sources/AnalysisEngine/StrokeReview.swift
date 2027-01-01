@@ -181,10 +181,26 @@ public struct StrokeRateSeries: Equatable, Sendable {
 /// doubling), and rate is re-measured from the corrected stroke times the way
 /// the analysis measures it. With no corrections the base comes back as is.
 public enum StrokeEdits {
+    /// Two strokes this close are the same one. A saved or added stroke can
+    /// land on one the counter has: counting both would give an extra stroke
+    /// and an enormous (at the same instant, infinite) rate.
+    public static let minimumGapMS = 100.0
+
+    public static func hasStroke(near timeMS: Double, in times: [Double]) -> Bool {
+        times.contains { abs($0 - timeMS) < minimumGapMS }
+    }
+
     public static func apply(to base: StrokeSet, addedMS: [Double], removedMS: [Double]) -> StrokeSet {
         if addedMS.isEmpty, removedMS.isEmpty { return base }
         let removed = Set(removedMS)
-        let times = (base.strokeTimesMS.filter { !removed.contains($0) } + addedMS).sorted()
+        var times = base.strokeTimesMS.filter { !removed.contains($0) }
+        var changed = times.count != base.strokeTimesMS.count
+        for time in addedMS where !hasStroke(near: time, in: times) {
+            times.append(time)
+            changed = true
+        }
+        if !changed { return base }
+        times.sort()
         var strokeIntervalS: Double?
         if times.count >= 3 {
             let intervals = zip(times.dropFirst(), times).map { ($0 - $1) / 1000 }
@@ -200,8 +216,9 @@ public enum StrokeEdits {
             strokeIntervalS: strokeIntervalS,
             rateSpm: truthy(strokeIntervalS).map { 60 / $0 },
             cycleRegime: base.cycleRegime,
-            activeStartMS: min(base.activeStartMS, times.first ?? .infinity),
-            activeEndMS: max(base.activeEndMS, times.last ?? -.infinity)
+            activeStartMS: min(base.measuredStartMS, times.first ?? .infinity),
+            activeEndMS: max(base.activeEndMS, times.last ?? -.infinity),
+            measuredStartMS: base.measuredStartMS
         )
     }
 }
@@ -256,8 +273,8 @@ public enum StrokeFlags {
         let times = current.strokeTimesMS
         var flaggedStrokes = Set<Double>()
         // In cycle regime the second stroke of each cycle is placed by
-        // estimate (and the last one clamped to the end of the swim), so its
-        // spacing says nothing about a double count.
+        // estimate (as are any before the first tracked peak), so its spacing
+        // says nothing about a double count.
         var estimated = Set<Double>()
         for event in base.strokes.events {
             for t in event.strokeTimesMS where t != event.tMS { estimated.insert(t) }
@@ -325,7 +342,8 @@ public enum StrokeFlags {
                     endMS: nil,
                     missing: 0,
                     suggestedMS: [],
-                    removeMS: event.strokeTimesMS.filter { currentTimes.contains($0) },
+                    // Lead-in strokes stand on the whole rhythm, not on this peak.
+                    removeMS: event.strokeTimesMS.filter { $0 >= event.tMS && currentTimes.contains($0) },
                     strength: strength
                 ))
             }

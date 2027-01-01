@@ -34,9 +34,9 @@ import Testing
     /// visible in review and not only as a golden-file diff.
     static let expectedCounts: [String: Int] = [
         "ben_landmarks": 12, "jcc_v2_landmarks": 8, "yt_short_closeup_landmarks": 13,
-        "ben.MOV": 12, "jcc_v2.mov": 10, "ben2.MOV": 12, "evan2.MOV": 9,
+        "ben.MOV": 12, "jcc_v2.mov": 11, "ben2.MOV": 13, "evan2.MOV": 9,
         "yt_short.mp4": 11, "wiffen.mov": 8, "ncaa.MOV": 3, "1500.mov": 2,
-        "100.mov": 1, "50.mov": 1, "extra_ios_ben.MOV": 12, "extra_ios_jcc_v2.mov": 12,
+        "100.mov": 1, "50.mov": 1, "extra_ios_ben.MOV": 12, "extra_ios_jcc_v2.mov": 11,
     ]
 
     @Test func everyCaseHasAnExpectedCount() {

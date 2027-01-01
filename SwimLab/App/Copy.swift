@@ -38,9 +38,9 @@ enum Copy {
         return missed.isEmpty ? nil : missed.joined(separator: " ")
     }
 
-    static func trackingNote(strokes: StrokeSet) -> String {
-        let start = Format.fixed(strokes.activeStartMS / 1000, 1)
-        let end = Format.fixed(strokes.activeEndMS / 1000, 1)
+    static func trackingNote(_ result: StrokeAnalysisResult) -> String {
+        let start = Format.fixed(Double(result.activeWindowStartMS) / 1000, 1)
+        let end = Format.fixed(Double(result.activeWindowEndMS) / 1000, 1)
         return "Measured over the active swim, \(start)–\(end) s. "
             + "Wrist figures are the share of pose frames where that wrist, and the torso it is measured against, were clear enough to use."
     }

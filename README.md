@@ -93,7 +93,7 @@ measurement problem as much as a coding one.
 - **So the reference itself is not stable.** The web app's own counts change on
   4 of 10 clips when the same frames reach it through a canvas instead of a
   video element, and the same iOS build gives 14 strokes on the iOS 18
-  simulator and 12 on iOS 26.5. iOS matches the web's count on 4 of 10 clips and
+  simulator and 12 on iOS 26.5. iOS matches the web's count on 5 of 10 clips and
   its warning on 8 of 10. No constant was tuned on iOS to close that gap: the fix
   is a counter that is robust to tracker noise, not a closer imitation of one
   noisy run.
@@ -103,7 +103,7 @@ Details, numbers and the commands behind each one are in
 
 ## Tests
 
-- **Engine** (`Packages/AnalysisEngine`, 35 tests, run in CI): signal pipeline,
+- **Engine** (`Packages/AnalysisEngine`, 41 tests, run in CI): signal pipeline,
   period estimation and peak detection units, plus the golden tests against the
   web app.
 - **App** (`SwimLabTests`): the screen state shows exactly what the engine

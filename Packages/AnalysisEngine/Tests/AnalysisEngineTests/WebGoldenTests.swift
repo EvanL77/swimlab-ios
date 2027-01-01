@@ -27,8 +27,7 @@ final class WebGoldenTests: XCTestCase {
         ("1500.mov", "web/clips/1500.mov.json"),
         ("100.mov", "web/clips/100.mov.json"),
         ("50.mov", "web/clips/50.mov.json"),
-        // Landmarks the iOS app extracted, where one-sided tracking decides
-        // the doubling: the cases the web clips do not reach.
+        // Landmarks the iOS app extracted, where the two apps' tracking differs.
         ("extra_ios_ben.MOV", "web/ios/ios_ben.MOV.json"),
         ("extra_ios_jcc_v2.mov", "web/ios/ios_jcc_v2.mov.json"),
     ]
@@ -68,6 +67,9 @@ final class WebGoldenTests: XCTestCase {
         XCTAssertEqual(analysis["oneSidedMinBestPct"] as? Double, config.oneSidedMinimumBestWristPercent)
         XCTAssertEqual(analysis["oneSidedMaxOtherPct"] as? Double, config.oneSidedMaximumOtherWristPercent)
         XCTAssertEqual(analysis["oneSidedMinCycleS"] as? Double, config.oneSidedMinimumCycleSeconds)
+        XCTAssertEqual(analysis["leadInMaxCycles"] as? Int, config.leadInMaximumCycles)
+        XCTAssertEqual(analysis["leadInMinTravel"] as? Double, config.leadInMinimumTravel)
+        XCTAssertEqual(analysis["tailToleranceStrokes"] as? Double, config.tailToleranceStrokes)
     }
 
     func testAnalysisMatchesTheWebApp() throws {
@@ -88,7 +90,9 @@ final class WebGoldenTests: XCTestCase {
             let window = analysis["activeWindow"] as! [String: Any]
             XCTAssertEqual(base.activeFrameRange.lowerBound, window["start"] as? Int, name)
             XCTAssertEqual(base.activeFrameRange.upperBound, window["endExclusive"] as? Int, name)
-            XCTAssertEqual(base.activeWindowStartMS, window["startMS"] as? Int, name)
+            close(base.strokes.activeStartMS, window["startMS"], "\(name) startMS")
+            XCTAssertEqual(base.activeWindowStartMS, window["measuredStartMS"] as? Int, name)
+            XCTAssertEqual(base.activeWindowEndMS, window["measuredEndMS"] as? Int, name)
             XCTAssertEqual(base.activeWindowEndMS, window["endMS"] as? Int, name)
 
             let tracking = analysis["tracking"] as! [String: Any]
@@ -164,6 +168,26 @@ final class WebGoldenTests: XCTestCase {
         XCTAssertEqual(editsChecked, 30)
         // The scripted edits must exercise every kind of flag, or this proves little.
         XCTAssertEqual(kinds, [.gap, .short, .weak])
+    }
+
+    func testAnOldCorrectionOnAStrokeNowFoundIsNotCountedTwice() throws {
+        let golden = try Golden(named: "extra_ios_ben.MOV")
+        let (_, base) = try golden.analyze(landmarks: "web/ios/ios_ben.MOV.json")
+        XCTAssertEqual(Array(base.strokes.strokeTimesMS.prefix(3)), [50, 1020, 1990])
+        let edited = StrokeEdits.apply(to: base.strokes, addedMS: [1020, 2010], removedMS: [])
+        XCTAssertEqual(edited, base.strokes, "nothing changed, so nothing is edited")
+        // Without its lead-in strokes the swim starts where tracking does.
+        let later = StrokeEdits.apply(to: base.strokes, addedMS: [], removedMS: [50, 1020])
+        XCTAssertEqual(later.activeStartMS, Double(base.activeWindowStartMS))
+    }
+
+    func testDoubtingTheFirstPeakKeepsTheLeadIn() throws {
+        let golden = try Golden(named: "extra_ios_ben.MOV")
+        let (_, base) = try golden.analyze(landmarks: "web/ios/ios_ben.MOV.json")
+        var configuration = FlagConfiguration.web
+        configuration.weakProminenceRatio = 100
+        let weak = StrokeFlags.find(base: base, current: base.strokes, configuration: configuration).filter { $0.kind == .weak }
+        XCTAssertEqual(weak.first?.removeMS, [2960, 3940])
     }
 
     func testNoCorrectionsReturnsTheBaseUnchanged() throws {

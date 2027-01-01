@@ -29,10 +29,17 @@ struct Correction: Identifiable, Equatable, Codable {
         case .add(let times):
             times.count == 1 ? "Added a stroke" : "Added \(times.count) strokes"
         case .remove(let times):
-            times.count == 1 ? "Removed a stroke" : "Removed \(times.count) strokes"
+            Self.strokeCount(times) == 1 ? "Removed a stroke" : "Removed \(Self.strokeCount(times)) strokes"
         case .keep(_, let times):
             times.isEmpty ? "None missing" : times.count == 1 ? "Kept a stroke" : "Kept \(times.count) strokes"
         }
+    }
+
+    /// Times this close together are one stroke on screen.
+    private static func strokeCount(_ times: [Double]) -> Int {
+        var shown: [Double] = []
+        for time in times where !StrokeEdits.hasStroke(near: time, in: shown) { shown.append(time) }
+        return shown.count
     }
 
     /// What a history adds up to, in the form the engine's edit call and the
@@ -43,6 +50,15 @@ struct Correction: Identifiable, Equatable, Codable {
         var removedMS: [Double] = []
         var dismissed: Set<String> = []
         var keptMS: [Double] = []
+    }
+
+    /// The times to record when the swimmer removes the strokes shown at
+    /// `times`. An older add can be hidden by a stroke a newer counter found in
+    /// the same place; it is cancelled too, or it would show up instead.
+    static func removal(of times: [Double], base: [Double], addedMS: [Double]) -> [Double] {
+        times.flatMap { time in
+            addedMS.filter { StrokeEdits.hasStroke(near: $0, in: [time]) } + (base.contains(time) ? [time] : [])
+        }
     }
 
     static func totals(of history: [Correction]) -> Totals {

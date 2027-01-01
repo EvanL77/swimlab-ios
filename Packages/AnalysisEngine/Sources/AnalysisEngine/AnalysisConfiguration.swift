@@ -21,6 +21,14 @@ public struct AnalysisConfiguration: Equatable, Sendable {
     public var oneSidedMinimumBestWristPercent: Double
     public var oneSidedMaximumOtherWristPercent: Double
     public var oneSidedMinimumCycleSeconds: Double
+    /// Most arm cycles placed by rhythm before a one-sided clip's first peak.
+    public var leadInMaximumCycles: Int
+    /// ... and only while the wrist travels at least this many torso lengths
+    /// along the body per stroke: someone standing or gliding is not stroking.
+    public var leadInMinimumTravel: Double
+    /// The last estimated stroke still counts if it lands at most this fraction
+    /// of a stroke after the swim ends: the rhythm is not exact to the frame.
+    public var tailToleranceStrokes: Double
 
     public init(
         visibilityThreshold: Float = 0.5,
@@ -35,7 +43,10 @@ public struct AnalysisConfiguration: Equatable, Sendable {
         activeWindowSeconds: Double = 1.5,
         oneSidedMinimumBestWristPercent: Double = 90,
         oneSidedMaximumOtherWristPercent: Double = 50,
-        oneSidedMinimumCycleSeconds: Double = 1.4
+        oneSidedMinimumCycleSeconds: Double = 1.4,
+        leadInMaximumCycles: Int = 2,
+        leadInMinimumTravel: Double = 0.5,
+        tailToleranceStrokes: Double = 0.25
     ) {
         self.visibilityThreshold = visibilityThreshold
         self.maxInterpolationGapSeconds = maxInterpolationGapSeconds
@@ -50,6 +61,9 @@ public struct AnalysisConfiguration: Equatable, Sendable {
         self.oneSidedMinimumBestWristPercent = oneSidedMinimumBestWristPercent
         self.oneSidedMaximumOtherWristPercent = oneSidedMaximumOtherWristPercent
         self.oneSidedMinimumCycleSeconds = oneSidedMinimumCycleSeconds
+        self.leadInMaximumCycles = leadInMaximumCycles
+        self.leadInMinimumTravel = leadInMinimumTravel
+        self.tailToleranceStrokes = tailToleranceStrokes
     }
 
     public static let phase0 = AnalysisConfiguration()

@@ -20,7 +20,7 @@ import UIKit
 final class ClipStore {
     /// Bumped whenever the engine's counting changes, so a saved clip can say
     /// it was recounted. Recorded with each save.
-    static let engineVersion = 1
+    static let engineVersion = 2
 
     struct Meta: Codable, Identifiable, Equatable {
         let id: UUID
@@ -84,6 +84,8 @@ final class ClipStore {
         let meta: Meta
         let extraction: PoseExtractionResult
         let history: [Correction]
+        /// The corrections file made no sense and was set aside, not overwritten.
+        let historyWasUnreadable: Bool
         let videoURL: URL
     }
 
@@ -91,7 +93,19 @@ final class ClipStore {
         let folder = folder(for: id)
         let meta = try Self.decode(Meta.self, from: folder.appendingPathComponent("meta.json"))
         let payload = try Self.decode(LandmarkJSONExporter.Payload.self, from: folder.appendingPathComponent("landmarks.json"))
-        let history = (try? Self.decode([Correction].self, from: folder.appendingPathComponent("edits.json"))) ?? []
+        let edits = folder.appendingPathComponent("edits.json")
+        var history: [Correction] = []
+        var historyWasUnreadable = false
+        if FileManager.default.fileExists(atPath: edits.path) {
+            do {
+                history = try Self.decode([Correction].self, from: edits)
+            } catch is DecodingError {
+                // The next save would write over it.
+                let kept = folder.appendingPathComponent("edits-unreadable-\(UUID().uuidString).json")
+                try FileManager.default.moveItem(at: edits, to: kept)
+                historyWasUnreadable = true
+            }
+        }
         let extraction = PoseExtractionResult(
             videoName: payload.video,
             fps: payload.fps,
@@ -100,7 +114,7 @@ final class ClipStore {
             durationS: meta.durationS,
             frames: payload.frames
         )
-        return Loaded(meta: meta, extraction: extraction, history: history, videoURL: videoURL(for: meta))
+        return Loaded(meta: meta, extraction: extraction, history: history, historyWasUnreadable: historyWasUnreadable, videoURL: videoURL(for: meta))
     }
 
     // MARK: - Writing

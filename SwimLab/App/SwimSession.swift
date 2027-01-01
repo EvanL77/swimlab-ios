@@ -372,6 +372,20 @@ final class SwimSession {
                 recountNotice = loaded.meta.engineVersion == ClipStore.engineVersion
                     ? "Recounted: \(loaded.meta.savedCount) when saved, \(count) now."
                     : "Recounted with a newer version: \(loaded.meta.savedCount) when saved, \(count) now."
+            }
+            // Corrections are tied to stroke times, which a new engine can move.
+            if !history.isEmpty, loaded.meta.engineVersion != ClipStore.engineVersion {
+                recountNotice = [recountNotice ?? "Recounted with a newer version.", "Your earlier corrections may no longer line up, so check them."]
+                    .joined(separator: " ")
+            }
+            if loaded.historyWasUnreadable {
+                recountNotice = [recountNotice, "Your earlier corrections couldn't be read, so they aren't applied. The file was kept."]
+                    .compactMap { $0 }
+                    .joined(separator: " ")
+            }
+            // A new engine can move strokes, and so the rate and the checks
+            // the list shows, without changing the count.
+            if count != loaded.meta.savedCount || loaded.meta.engineVersion != ClipStore.engineVersion {
                 persist()
             }
         } catch {
@@ -445,6 +459,10 @@ final class SwimSession {
         reviewIndex = min(reviewIndex, max(0, flags.count - 1))
     }
 
+    private func removal(of times: [Double]) -> Correction.Action {
+        .remove(Correction.removal(of: times, base: analysis?.base.strokes.strokeTimesMS ?? [], addedMS: addedMS))
+    }
+
     private func record(_ action: Correction.Action, atMS: Double, fromReview: Bool) {
         history.append(Correction(id: nextCorrectionID, action: action, atMS: atMS, fromReview: fromReview))
         nextCorrectionID += 1
@@ -484,13 +502,13 @@ final class SwimSession {
         // Whole milliseconds, rounded down so a stroke added at the playhead
         // is already counted there.
         let time = time.rounded(.down)
-        guard !strokes.strokeTimesMS.contains(time) else { return }
+        guard !StrokeEdits.hasStroke(near: time, in: strokes.strokeTimesMS) else { return }
         record(.add([time]), atMS: time, fromReview: false)
     }
 
     func removeStroke(atMS time: Double) {
         guard let strokes, strokes.strokeTimesMS.contains(time) else { return }
-        record(.remove([time]), atMS: time, fromReview: false)
+        record(removal(of: [time]), atMS: time, fromReview: false)
     }
 
     func addStrokeAtPlayhead() {
@@ -569,7 +587,7 @@ final class SwimSession {
         case (.gap, false):
             record(.keep(flagID: flag.id, timesMS: []), atMS: flag.tMS, fromReview: true)
         case (_, false):
-            record(.remove(flag.removeMS), atMS: flag.tMS, fromReview: true)
+            record(removal(of: flag.removeMS), atMS: flag.tMS, fromReview: true)
         case (_, true):
             record(.keep(flagID: flag.id, timesMS: flag.removeMS), atMS: flag.tMS, fromReview: true)
         }
